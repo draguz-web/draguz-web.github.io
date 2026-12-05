@@ -32,16 +32,16 @@ body.cerrado{overflow:hidden;height:100vh}
 
 /* ---------- Sobre ---------- */
 #sobre{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:20px;
-background:radial-gradient(ellipse at 50% 40%,#4f6b4a 0%,#2f4a35 70%,#24392a 100%);cursor:pointer;transition:opacity .8s ease,visibility .8s}
+background:radial-gradient(ellipse at 50% 40%,#a9b296 0%,#8b9779 55%,#737f63 100%);cursor:pointer;transition:opacity .8s ease,visibility .8s}
 #sobre.fuera{opacity:0;visibility:hidden}
 .sb-tit{color:#f1dfb4;font-size:clamp(38px,10vw,58px);line-height:1;text-align:center}
-.sb-sub{color:#e9e2cf;font-size:13px;letter-spacing:.25em;text-transform:uppercase;animation:lat 1.6s ease-in-out infinite}
+.sb-sub{color:#fffaf0;font-weight:600;text-shadow:0 1px 6px rgba(50,45,30,.35);font-size:13px;letter-spacing:.25em;text-transform:uppercase;animation:lat 1.6s ease-in-out infinite}
 @keyframes lat{50%{opacity:.45}}
 .env{position:relative;width:min(86vw,440px);aspect-ratio:1.5;perspective:1200px;animation:flota 3s ease-in-out infinite}
 @keyframes flota{50%{transform:translateY(-8px)}}
 .env>*{position:absolute;inset:0}
 .e-back{border-radius:12px;background:#f3e9d2;box-shadow:0 30px 60px -10px rgba(0,0,0,.5),0 0 0 1px rgba(201,161,91,.6)}
-.e-back:before{content:"";position:absolute;inset:6px 6px 40%;border-radius:8px 8px 0 0;background:#2f4a35 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M20 6c3 5 8 7 12 7-4 0-9 2-12 7-3-5-8-7-12-7 4 0 9-2 12-7z' fill='%23c9a15b' opacity='.55'/%3E%3Ccircle cx='0' cy='30' r='1.6' fill='%23c9a15b' opacity='.5'/%3E%3Ccircle cx='40' cy='30' r='1.6' fill='%23c9a15b' opacity='.5'/%3E%3C/svg%3E") 0 0/34px 34px;clip-path:polygon(0 0,100% 0,100% 60%,50% 100%,0 60%)}
+.e-back:before{content:"";position:absolute;inset:6px 6px 40%;border-radius:8px 8px 0 0;background:#8b9779 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M20 6c3 5 8 7 12 7-4 0-9 2-12 7-3-5-8-7-12-7 4 0 9-2 12-7z' fill='%23c9a15b' opacity='.55'/%3E%3Ccircle cx='0' cy='30' r='1.6' fill='%23c9a15b' opacity='.5'/%3E%3Ccircle cx='40' cy='30' r='1.6' fill='%23c9a15b' opacity='.5'/%3E%3C/svg%3E") 0 0/34px 34px;clip-path:polygon(0 0,100% 0,100% 60%,50% 100%,0 60%)}
 .e-carta{inset:8% 7% 10%;background:linear-gradient(180deg,#fffdf8,#f8efdc);border-radius:6px;box-shadow:0 0 0 2px var(--oro),inset 0 0 0 6px #fffdf8,inset 0 0 0 7px rgba(201,161,91,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;
 font-family:"Great Vibes",cursive;color:var(--oro2);font-size:clamp(28px,8vw,44px);transition:transform .9s cubic-bezier(.3,.7,.3,1) .55s;z-index:1}
 .e-carta small{font-family:"Cormorant Garamond",serif;font-weight:700;color:var(--olivo2);font-size:clamp(14px,3.6vw,19px)}
@@ -49,7 +49,7 @@ font-family:"Great Vibes",cursive;color:var(--oro2);font-size:clamp(28px,8vw,44p
 .e-flap{z-index:3;transform-origin:top;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.4,.1,.3,1),z-index 0s .35s}
 .e-flap .cara,.e-flap .dorso{position:absolute;inset:0 0 34% 0;backface-visibility:hidden}
 .e-flap .cara svg{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 4px rgba(0,0,0,.18))}
-.e-flap .dorso{transform:rotateX(180deg);background:#2f4a35 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M20 6c3 5 8 7 12 7-4 0-9 2-12 7-3-5-8-7-12-7 4 0 9-2 12-7z' fill='%23c9a15b' opacity='.55'/%3E%3Ccircle cx='0' cy='30' r='1.6' fill='%23c9a15b' opacity='.5'/%3E%3Ccircle cx='40' cy='30' r='1.6' fill='%23c9a15b' opacity='.5'/%3E%3C/svg%3E") 0 0/34px 34px;clip-path:polygon(0 0,100% 0,50% 100%)}
+.e-flap .dorso{transform:rotateX(180deg);background:#8b9779 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M20 6c3 5 8 7 12 7-4 0-9 2-12 7-3-5-8-7-12-7 4 0 9-2 12-7z' fill='%23c9a15b' opacity='.55'/%3E%3Ccircle cx='0' cy='30' r='1.6' fill='%23c9a15b' opacity='.5'/%3E%3Ccircle cx='40' cy='30' r='1.6' fill='%23c9a15b' opacity='.5'/%3E%3C/svg%3E") 0 0/34px 34px;clip-path:polygon(0 0,100% 0,50% 100%)}
 .brillo{position:absolute;inset:0;border-radius:12px;overflow:hidden;z-index:5;pointer-events:none}
 .brillo:after{content:"";position:absolute;top:-50%;bottom:-50%;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,250,230,.55),transparent);transform:skewX(-15deg);animation:barre 3.8s ease-in-out infinite}
 @keyframes barre{0%,55%{left:-60%}100%{left:130%}}
@@ -63,7 +63,7 @@ font-family:"Great Vibes",cursive;color:var(--oro2);font-size:clamp(28px,8vw,44p
 .env.abierto .e-carta{transform:translateY(-58%)}
 .bokeh{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(241,223,180,.35),rgba(241,223,180,0) 70%);pointer-events:none;animation:sube linear infinite}
 @keyframes sube{from{transform:translateY(20vh)}to{transform:translateY(-110vh)}}
-.sb-tit{text-shadow:0 0 24px rgba(241,223,180,.35)}
+.sb-tit{color:#fff6e0;text-shadow:0 2px 0 rgba(120,90,40,.45),0 4px 18px rgba(60,50,30,.35)}
 .sb-orn{display:flex;align-items:center;gap:10px;color:#c9a15b;margin-top:-14px}.sb-orn i{height:1px;width:60px;background:linear-gradient(90deg,transparent,#c9a15b,transparent)}
 
 /* ---------- Portada ---------- */
@@ -184,7 +184,7 @@ body{background:linear-gradient(180deg,#fbf6ea,#f7efdc 50%,#fbf6ea)}
 @keyframes cae{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(40px,55vh) rotate(180deg)}100%{transform:translate(-20px,110vh) rotate(360deg)}}
 .tarjeta{position:relative;overflow:hidden;background:linear-gradient(180deg,#fffdf8,#fbf3e2)}
 .tarjeta:before{content:"";position:absolute;inset:8px;border:1px solid rgba(201,161,91,.55);border-radius:18px;pointer-events:none}
-.tarjeta .rama{width:66px;height:66px;opacity:.85}
+.tarjeta .rama{width:84px;height:84px;opacity:.8}
 .titulo{position:relative;display:inline-block}
 .titulo:before{content:"";position:absolute;inset:-14px -28px;background:radial-gradient(ellipse,rgba(242,196,141,.45),transparent 70%);z-index:-1;border-radius:50%}
 .sec{position:relative;z-index:1}
@@ -250,6 +250,11 @@ body{background:linear-gradient(180deg,#fbf6ea,#f7efdc 50%,#fbf6ea)}
 <circle cx="78" cy="56" r="4.4" fill="#b8322a"/><circle cx="76.5" cy="54.5" r="1.4" fill="#fff" opacity=".45"/><circle cx="78.7" cy="56.9" r="0.8" fill="#5a1410" opacity=".55"/>
 <circle cx="99" cy="84" r="4.4" fill="#b8322a"/><circle cx="97.5" cy="82.5" r="1.4" fill="#fff" opacity=".45"/><circle cx="99.7" cy="84.9" r="0.8" fill="#5a1410" opacity=".55"/>
 <circle cx="105" cy="83" r="4.4" fill="#d4553a"/><circle cx="103.5" cy="81.5" r="1.4" fill="#fff" opacity=".45"/><circle cx="105.7" cy="83.9" r="0.8" fill="#5a1410" opacity=".55"/>
+</g><g id="ramaO">
+<path d="M4 4 C40 18 70 46 100 96 M30 14 C34 30 44 40 58 44 M56 40 C62 58 74 66 90 70" fill="none" stroke="#4f6b4a" stroke-width="2"/>
+<g fill="#6f8a64"><ellipse cx="26" cy="12" rx="12" ry="5" transform="rotate(-8 26 12)"/><ellipse cx="22" cy="26" rx="11" ry="4.5" transform="rotate(52 22 26)"/><ellipse cx="48" cy="26" rx="13" ry="5" transform="rotate(10 48 26)"/><ellipse cx="42" cy="44" rx="12" ry="4.6" transform="rotate(62 42 44)"/><ellipse cx="72" cy="50" rx="13" ry="5" transform="rotate(24 72 50)"/><ellipse cx="62" cy="66" rx="12" ry="4.6" transform="rotate(70 62 66)"/><ellipse cx="90" cy="76" rx="11" ry="4.4" transform="rotate(40 90 76)"/></g>
+<g fill="#8fa883"><ellipse cx="38" cy="34" rx="8" ry="3.4" transform="rotate(30 38 34)"/><ellipse cx="80" cy="62" rx="8" ry="3.4" transform="rotate(40 80 62)"/></g>
+<g fill="#c9a15b"><circle cx="12" cy="30" r="3"/><circle cx="36" cy="8" r="2.4"/><circle cx="100" cy="88" r="2.6"/><circle cx="60" cy="34" r="1.8"/></g>
 </g><g id="grano"><ellipse cx="12" cy="12" rx="7" ry="9.5" transform="rotate(25 12 12)" fill="currentColor"/><path d="M8.6 4.8C12.5 8 10.5 15.5 15.4 19.2" fill="none" stroke="rgba(255,250,235,.75)" stroke-width="1.6" stroke-linecap="round"/></g></defs></svg>
 
 <div id="sobre" role="button" tabindex="0" aria-label="Abrir invitación">
@@ -268,7 +273,7 @@ body{background:linear-gradient(180deg,#fbf6ea,#f7efdc 50%,#fbf6ea)}
 <path d="M6 3 L150 125 L294 3" fill="none" stroke="#c9a15b" stroke-width="2" vector-effect="non-scaling-stroke"/>
 <path d="M22 4 L150 112 L278 4" fill="none" stroke="rgba(201,161,91,.5)" stroke-width="1" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/></svg></div><div class="dorso"></div></div>
 <div class="brillo"></div>
-<div class="sello"><svg class="ramita i" viewBox="0 0 150 150"><use href="#ramaS"/></svg><svg class="ramita d" viewBox="0 0 150 150"><use href="#ramaS"/></svg><svg viewBox="0 0 120 120"><defs><radialGradient id="cera" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#e6c47e"/><stop offset=".45" stop-color="#b88a3e"/><stop offset="1" stop-color="#7a5722"/></radialGradient><radialGradient id="cera2" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#d9b46a"/><stop offset="1" stop-color="#94692c"/></radialGradient></defs>
+<div class="sello"><svg class="ramita i" viewBox="0 0 150 150"><use href="#ramaO"/></svg><svg class="ramita d" viewBox="0 0 150 150"><use href="#ramaO"/></svg><svg viewBox="0 0 120 120"><defs><radialGradient id="cera" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#e6c47e"/><stop offset=".45" stop-color="#b88a3e"/><stop offset="1" stop-color="#7a5722"/></radialGradient><radialGradient id="cera2" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#d9b46a"/><stop offset="1" stop-color="#94692c"/></radialGradient></defs>
 <path d="M60 4c8 0 10 6 17 7s12-3 17 3 2 11 6 16 11 6 11 14-6 9-5 16 7 11 3 18-11 5-15 10-3 12-10 15-11-2-17 0-9 9-17 8-9-7-15-10-12 0-16-6 0-11-4-16-11-6-12-14 5-10 5-17-7-11-3-18 11-4 15-9 2-12 9-15 11 2 16-1 6-8 14-8z" fill="url(#cera)"/>
 <circle cx="60" cy="60" r="38" fill="url(#cera2)" stroke="#7a5722" stroke-width="1.5" opacity=".95"/>
 <circle cx="60" cy="60" r="33" fill="none" stroke="#f3dfae" stroke-width="1" opacity=".7"/>
@@ -319,23 +324,23 @@ body{background:linear-gradient(180deg,#fbf6ea,#f7efdc 50%,#fbf6ea)}
 
 <section class="sec">
 <h2 class="titulo serif rv">¿Cuándo?</h2>
-<div class="adorno rv"><i></i><svg viewBox="0 0 24 24"><use href="#grano"/></svg><i></i></div>
-<div class="tarjeta rv"><div class="rama tl" aria-hidden="true"><svg viewBox="0 0 150 150"><use href="#ramaS"/></svg></div><div class="rama br" aria-hidden="true"><svg viewBox="0 0 150 150"><use href="#ramaS"/></svg></div>
+<div class="adorno rv"><i></i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c2 4 6 6 10 6-4 0-8 2-10 6-2-4-6-6-10-6 4 0 8-2 10-6z"/></svg><i></i></div>
+<div class="tarjeta rv"><div class="rama tl" aria-hidden="true"><svg viewBox="0 0 150 150"><use href="#ramaO"/></svg></div><div class="rama br" aria-hidden="true"><svg viewBox="0 0 150 150"><use href="#ramaO"/></svg></div>
 <div class="cuando serif"><span class="lado">Sábado</span><span class="dia">12</span><span class="lado">Diciembre</span></div>
 <p class="hora">Comenzamos a las <b>4:30 p.m.</b></p>
 <div class="cuenta" id="cuenta"><div><b id="cd">0</b><span>días</span></div><div><b id="ch">0</b><span>horas</span></div><div><b id="cm">0</b><span>min</span></div><div><b id="cs">0</b><span>seg</span></div></div>
 </div>
 </section>
 
-<section class="sec banda"><div class="rama tl" aria-hidden="true"><svg viewBox="0 0 150 150"><use href="#ramaS"/></svg></div><div class="rama br" aria-hidden="true"><svg viewBox="0 0 150 150"><use href="#ramaS"/></svg></div><div class="inner">
+<section class="sec banda"><div class="rama tl" aria-hidden="true"><svg viewBox="0 0 150 150"><use href="#ramaO"/></svg></div><div class="rama br" aria-hidden="true"><svg viewBox="0 0 150 150"><use href="#ramaO"/></svg></div><div class="inner">
 <h2 class="titulo serif rv">Programa</h2>
-<div class="adorno rv"><i></i><svg viewBox="0 0 24 24"><use href="#grano"/></svg><i></i></div>
+<div class="adorno rv"><i></i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c2 4 6 6 10 6-4 0-8 2-10 6-2-4-6-6-10-6 4 0 8-2 10-6z"/></svg><i></i></div>
 <ul class="linea" id="programa"></ul>
 </div></section>
 
 <section class="sec">
 <h2 class="titulo serif rv">Toma en cuenta</h2>
-<div class="adorno rv"><i></i><svg viewBox="0 0 24 24"><use href="#grano"/></svg><i></i></div>
+<div class="adorno rv"><i></i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c2 4 6 6 10 6-4 0-8 2-10 6-2-4-6-6-10-6 4 0 8-2 10-6z"/></svg><i></i></div>
 <div class="notas">
 <div class="nota rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div><b>Puntualidad.</b> Te pedimos llegar a tiempo, sobre todo para los alimentos.</div></div>
 <div class="nota rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10l-1.5 18h-7z"/><path d="M7.5 8h9"/><path d="M14 3l2-2"/></svg></div><div>Para convivir todos juntos, cada familia puede llevar <b>sus alimentos y refresco</b> para compartir.</div></div>
@@ -345,8 +350,8 @@ body{background:linear-gradient(180deg,#fbf6ea,#f7efdc 50%,#fbf6ea)}
 
 <section class="sec lugar">
 <h2 class="titulo serif rv">¿Dónde?</h2>
-<div class="adorno rv"><i></i><svg viewBox="0 0 24 24"><use href="#grano"/></svg><i></i></div>
-<div class="tarjeta rv"><div class="rama tl" aria-hidden="true"><svg viewBox="0 0 150 150"><use href="#ramaS"/></svg></div><div class="rama br" aria-hidden="true"><svg viewBox="0 0 150 150"><use href="#ramaS"/></svg></div>
+<div class="adorno rv"><i></i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c2 4 6 6 10 6-4 0-8 2-10 6-2-4-6-6-10-6 4 0 8-2 10-6z"/></svg><i></i></div>
+<div class="tarjeta rv"><div class="rama tl" aria-hidden="true"><svg viewBox="0 0 150 150"><use href="#ramaO"/></svg></div><div class="rama br" aria-hidden="true"><svg viewBox="0 0 150 150"><use href="#ramaO"/></svg></div>
 <div class="mapa"><svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
 <rect width="400" height="150" fill="#ebe5cf"/>
 <path d="M-10 40 C80 60 140 20 220 50 S360 90 420 60" stroke="#fffaf0" stroke-width="14" fill="none"/>
@@ -367,8 +372,8 @@ body{background:linear-gradient(180deg,#fbf6ea,#f7efdc 50%,#fbf6ea)}
 
 <section class="sec rsvp" id="rsvp">
 <h2 class="titulo serif rv">Confirma tu asistencia</h2>
-<div class="adorno rv"><i></i><svg viewBox="0 0 24 24"><use href="#grano"/></svg><i></i></div>
-<div class="tarjeta rv"><div class="rama tl" aria-hidden="true"><svg viewBox="0 0 150 150"><use href="#ramaS"/></svg></div><div class="rama br" aria-hidden="true"><svg viewBox="0 0 150 150"><use href="#ramaS"/></svg></div>
+<div class="adorno rv"><i></i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c2 4 6 6 10 6-4 0-8 2-10 6-2-4-6-6-10-6 4 0 8-2 10-6z"/></svg><i></i></div>
+<div class="tarjeta rv"><div class="rama tl" aria-hidden="true"><svg viewBox="0 0 150 150"><use href="#ramaO"/></svg></div><div class="rama br" aria-hidden="true"><svg viewBox="0 0 150 150"><use href="#ramaO"/></svg></div>
 <form id="fRsvp" novalidate>
 <div><label class="l" for="rNombre">Tu nombre o familia</label><input id="rNombre" type="text" maxlength="60" autocomplete="name" placeholder="Ej. Familia García" required></div>
 <div><span class="l">¿Nos acompañas?</span><div class="opc"><button type="button" id="rSi" aria-pressed="true">Sí, ahí estaré</button><button type="button" id="rNo" aria-pressed="false">No podré ir</button></div></div>
@@ -384,8 +389,8 @@ body{background:linear-gradient(180deg,#fbf6ea,#f7efdc 50%,#fbf6ea)}
 
 <section class="sec album" id="album">
 <h2 class="titulo serif rv">Álbum de recuerdos</h2>
-<div class="adorno rv"><i></i><svg viewBox="0 0 24 24"><use href="#grano"/></svg><i></i></div>
-<div class="tarjeta rv"><div class="rama tl" aria-hidden="true"><svg viewBox="0 0 150 150"><use href="#ramaS"/></svg></div><div class="rama br" aria-hidden="true"><svg viewBox="0 0 150 150"><use href="#ramaS"/></svg></div>
+<div class="adorno rv"><i></i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c2 4 6 6 10 6-4 0-8 2-10 6-2-4-6-6-10-6 4 0 8-2 10-6z"/></svg><i></i></div>
+<div class="tarjeta rv"><div class="rama tl" aria-hidden="true"><svg viewBox="0 0 150 150"><use href="#ramaO"/></svg></div><div class="rama br" aria-hidden="true"><svg viewBox="0 0 150 150"><use href="#ramaO"/></svg></div>
 <p class="intro">Comparte aquí tus fotos del convivio para que la familia se las lleve de recuerdo.</p>
 <div class="subir">
 <input id="autor" type="text" maxlength="40" placeholder="Tu nombre (opcional)" aria-label="Tu nombre">
@@ -398,7 +403,7 @@ body{background:linear-gradient(180deg,#fbf6ea,#f7efdc 50%,#fbf6ea)}
 </section>
 </main>
 
-<footer class="cierre"><div class="rama tl" aria-hidden="true"><svg viewBox="0 0 150 150"><use href="#ramaS"/></svg></div><div class="rama tr" aria-hidden="true"><svg viewBox="0 0 150 150"><use href="#ramaS"/></svg></div>
+<footer class="cierre"><div class="rama tl" aria-hidden="true"><svg viewBox="0 0 150 150"><use href="#ramaO"/></svg></div><div class="rama tr" aria-hidden="true"><svg viewBox="0 0 150 150"><use href="#ramaO"/></svg></div>
 <div class="script rv">¡Te esperamos!</div>
 <p class="serif rv" style="font-size:20px;font-style:italic">Con cariño, tus hermanos de la congregación Portal</p>
 <svg viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70 C50 40 90 60 140 44 C190 28 220 62 270 50 C320 38 360 30 400 46 L400 120 L0 120Z" fill="#7d8f6a"/><path d="M0 92 C60 70 120 90 180 78 C240 66 300 88 400 72 L400 120 L0 120Z" fill="#2f4a35"/></svg>
