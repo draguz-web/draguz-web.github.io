@@ -30,27 +30,34 @@ background:radial-gradient(ellipse at 50% 40%,#4f6b4a 0%,#2f4a35 70%,#24392a 100
 .sb-tit{color:#f1dfb4;font-size:clamp(38px,10vw,58px);line-height:1;text-align:center}
 .sb-sub{color:#e9e2cf;font-size:13px;letter-spacing:.25em;text-transform:uppercase;animation:lat 1.6s ease-in-out infinite}
 @keyframes lat{50%{opacity:.45}}
-.env{position:relative;width:min(84vw,420px);aspect-ratio:1.5;perspective:1200px;animation:flota 3s ease-in-out infinite}
+.env{position:relative;width:min(86vw,440px);aspect-ratio:1.5;perspective:1200px;animation:flota 3s ease-in-out infinite}
 @keyframes flota{50%{transform:translateY(-8px)}}
 .env>*{position:absolute;inset:0}
-.e-back{background:#e8dcc0;border-radius:10px;box-shadow:0 25px 50px rgba(0,0,0,.35)}
-.e-carta{inset:8% 7% 10%;background:var(--papel);border-radius:6px;border:2px solid var(--oro);display:flex;flex-direction:column;align-items:center;justify-content:center;
+.e-back{border-radius:12px;background:#f3e9d2;box-shadow:0 30px 60px -10px rgba(0,0,0,.5),0 0 0 1px rgba(201,161,91,.6)}
+.e-back:before{content:"";position:absolute;inset:6px 6px 40%;border-radius:8px 8px 0 0;background:#2f4a35 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M20 6c3 5 8 7 12 7-4 0-9 2-12 7-3-5-8-7-12-7 4 0 9-2 12-7z' fill='%23c9a15b' opacity='.55'/%3E%3Ccircle cx='0' cy='30' r='1.6' fill='%23c9a15b' opacity='.5'/%3E%3Ccircle cx='40' cy='30' r='1.6' fill='%23c9a15b' opacity='.5'/%3E%3C/svg%3E") 0 0/34px 34px;clip-path:polygon(0 0,100% 0,100% 60%,50% 100%,0 60%)}
+.e-carta{inset:8% 7% 10%;background:linear-gradient(180deg,#fffdf8,#f8efdc);border-radius:6px;box-shadow:0 0 0 2px var(--oro),inset 0 0 0 6px #fffdf8,inset 0 0 0 7px rgba(201,161,91,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;
 font-family:"Great Vibes",cursive;color:var(--oro2);font-size:clamp(28px,8vw,44px);transition:transform .9s cubic-bezier(.3,.7,.3,1) .55s;z-index:1}
 .e-carta small{font-family:"Cormorant Garamond",serif;font-weight:700;color:var(--olivo2);font-size:clamp(14px,3.6vw,19px)}
-.e-front{z-index:2;border-radius:10px;overflow:hidden}
-.e-front i{position:absolute;inset:0;display:block}
-.e-front .l{background:#efe5cd;clip-path:polygon(0 0,52% 56%,0 100%)}
-.e-front .r{background:#efe5cd;clip-path:polygon(100% 0,48% 56%,100% 100%)}
-.e-front .b{background:#f5ecd8;clip-path:polygon(0 100%,50% 46%,100% 100%)}
-.e-flap{z-index:3;transform-origin:top;transition:transform .6s ease,z-index 0s .3s}
-.e-flap i{position:absolute;inset:0 0 38% 0;display:block;background:#e3d5b5;clip-path:polygon(0 0,100% 0,50% 100%)}
-.sello{position:absolute;left:50%;top:62%;width:clamp(58px,16vw,78px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
-background:radial-gradient(circle at 35% 30%,#dcb873,#a07a3a 70%,#7d5e2a);box-shadow:0 3px 8px rgba(0,0,0,.35),inset 0 0 0 4px rgba(255,255,255,.18);
-display:flex;align-items:center;justify-content:center;color:#fff8e6;font-family:"Cormorant Garamond",serif;font-weight:700;font-size:clamp(18px,5vw,24px);z-index:4;transition:opacity .3s}
-.env.abierto{animation:none}
-.env.abierto .sello{opacity:0}
+.e-front{z-index:2}.e-front svg{width:100%;height:100%;display:block;filter:drop-shadow(0 -2px 3px rgba(0,0,0,.08))}
+.e-flap{z-index:3;transform-origin:top;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.4,.1,.3,1),z-index 0s .35s}
+.e-flap .cara,.e-flap .dorso{position:absolute;inset:0 0 34% 0;backface-visibility:hidden}
+.e-flap .cara svg{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 4px rgba(0,0,0,.18))}
+.e-flap .dorso{transform:rotateX(180deg);background:#2f4a35 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M20 6c3 5 8 7 12 7-4 0-9 2-12 7-3-5-8-7-12-7 4 0 9-2 12-7z' fill='%23c9a15b' opacity='.55'/%3E%3Ccircle cx='0' cy='30' r='1.6' fill='%23c9a15b' opacity='.5'/%3E%3Ccircle cx='40' cy='30' r='1.6' fill='%23c9a15b' opacity='.5'/%3E%3C/svg%3E") 0 0/34px 34px;clip-path:polygon(0 0,100% 0,50% 100%)}
+.brillo{position:absolute;inset:0;border-radius:12px;overflow:hidden;z-index:5;pointer-events:none}
+.brillo:after{content:"";position:absolute;top:-50%;bottom:-50%;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,250,230,.55),transparent);transform:skewX(-15deg);animation:barre 3.8s ease-in-out infinite}
+@keyframes barre{0%,55%{left:-60%}100%{left:130%}}
+.sello{position:absolute;left:50%;top:62%;width:clamp(86px,22vw,112px);aspect-ratio:1;transform:translate(-50%,-50%);z-index:6;transition:opacity .35s,transform .35s;filter:drop-shadow(0 6px 8px rgba(60,35,10,.45))}
+.sello svg{width:100%;height:100%;display:block}
+.sello .ramita{position:absolute;width:70%;height:70%;top:-8%;z-index:-1}
+.sello .ramita.i{left:-38%;transform:rotate(-30deg)}.sello .ramita.d{right:-38%;transform:scaleX(-1) rotate(-30deg)}
+.env.abierto .sello{opacity:0;transform:translate(-50%,-50%) scale(1.3)}
+.env.abierto .brillo{display:none}
 .env.abierto .e-flap{transform:rotateX(180deg);z-index:0}
-.env.abierto .e-carta{transform:translateY(-55%)}
+.env.abierto .e-carta{transform:translateY(-58%)}
+.bokeh{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(241,223,180,.35),rgba(241,223,180,0) 70%);pointer-events:none;animation:sube linear infinite}
+@keyframes sube{from{transform:translateY(20vh)}to{transform:translateY(-110vh)}}
+.sb-tit{text-shadow:0 0 24px rgba(241,223,180,.35)}
+.sb-orn{display:flex;align-items:center;gap:10px;color:#c9a15b;margin-top:-14px}.sb-orn i{height:1px;width:60px;background:linear-gradient(90deg,transparent,#c9a15b,transparent)}
 
 /* ---------- Portada ---------- */
 .portada{position:relative;min-height:100svh;display:flex;flex-direction:column;align-items:center;padding:clamp(56px,11vh,110px) 20px 0;text-align:center;overflow:hidden;
@@ -189,25 +196,42 @@ body{background-color:var(--crema);background-image:radial-gradient(rgba(169,130
 .rv.si{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){*,*:before{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
 </style></head><body class="cerrado">
-
-<div id="sobre" role="button" tabindex="0" aria-label="Abrir invitación">
-<div class="sb-tit script">Tienes una invitación</div>
-<div class="env" id="env">
-<div class="e-back"></div>
-<div class="e-carta">Despedida<small>Familia Poot Oviedo</small></div>
-<div class="e-front"><i class="l"></i><i class="r"></i><i class="b"></i></div>
-<div class="e-flap"><i></i></div>
-<div class="sello">P·O</div>
-</div>
-<div class="sb-sub">Toca para abrir</div>
-</div>
-
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="ramaS">
 <path d="M4 4 C40 18 70 46 100 96 M30 14 C34 30 44 40 58 44 M56 40 C62 58 74 66 90 70" fill="none" stroke="#4f6b4a" stroke-width="2"/>
 <g fill="#6f8a64"><ellipse cx="26" cy="12" rx="12" ry="5" transform="rotate(-8 26 12)"/><ellipse cx="22" cy="26" rx="11" ry="4.5" transform="rotate(52 22 26)"/><ellipse cx="48" cy="26" rx="13" ry="5" transform="rotate(10 48 26)"/><ellipse cx="42" cy="44" rx="12" ry="4.6" transform="rotate(62 42 44)"/><ellipse cx="72" cy="50" rx="13" ry="5" transform="rotate(24 72 50)"/><ellipse cx="62" cy="66" rx="12" ry="4.6" transform="rotate(70 62 66)"/><ellipse cx="90" cy="76" rx="11" ry="4.4" transform="rotate(40 90 76)"/></g>
 <g fill="#8fa883"><ellipse cx="38" cy="34" rx="8" ry="3.4" transform="rotate(30 38 34)"/><ellipse cx="80" cy="62" rx="8" ry="3.4" transform="rotate(40 80 62)"/></g>
 <g fill="#c9a15b"><circle cx="12" cy="30" r="3"/><circle cx="36" cy="8" r="2.4"/><circle cx="100" cy="88" r="2.6"/><circle cx="60" cy="34" r="1.8"/></g>
 </g></defs></svg>
+
+<div id="sobre" role="button" tabindex="0" aria-label="Abrir invitación">
+<div class="sb-tit script">Tienes una invitación</div>
+<div class="sb-orn"><i></i><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c2 4 6 6 10 6-4 0-8 2-10 6-2-4-6-6-10-6 4 0 8-2 10-6z"/></svg><i></i></div>
+<div class="env" id="env">
+<div class="e-back"></div>
+<div class="e-carta">Despedida<small>Familia Poot Oviedo</small></div>
+<div class="e-front"><svg viewBox="0 0 300 200" preserveAspectRatio="none"><defs><linearGradient id="pp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7eedb"/><stop offset="1" stop-color="#efe2c4"/></linearGradient><linearGradient id="pp2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#efe3c8"/><stop offset="1" stop-color="#f6ecd6"/></linearGradient></defs>
+<path d="M0 6 Q0 0 6 0 L150 112 L6 200 Q0 200 0 194Z" fill="url(#pp2)"/><path d="M300 6 Q300 0 294 0 L150 112 L294 200 Q300 200 300 194Z" fill="url(#pp2)"/>
+<path d="M0 194 L150 96 L300 194 Q300 200 294 200 L6 200 Q0 200 0 194Z" fill="url(#pp)"/>
+<path d="M2 196 L150 98 L298 196" fill="none" stroke="#c9a15b" stroke-width="1.4" vector-effect="non-scaling-stroke"/>
+<path d="M2 4 L150 110 L298 4" fill="none" stroke="rgba(201,161,91,.45)" stroke-width="1" vector-effect="non-scaling-stroke"/></svg></div>
+<div class="e-flap"><div class="cara"><svg viewBox="0 0 300 132" preserveAspectRatio="none"><defs><linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ead9b4"/><stop offset="1" stop-color="#e2cfa6"/></linearGradient></defs>
+<path d="M0 4 Q0 0 6 0 L294 0 Q300 0 300 4 L158 128 Q150 134 142 128Z" fill="url(#fl)"/>
+<path d="M6 3 L150 125 L294 3" fill="none" stroke="#c9a15b" stroke-width="2" vector-effect="non-scaling-stroke"/>
+<path d="M22 4 L150 112 L278 4" fill="none" stroke="rgba(201,161,91,.5)" stroke-width="1" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/></svg></div><div class="dorso"></div></div>
+<div class="brillo"></div>
+<div class="sello"><svg class="ramita i" viewBox="0 0 150 150"><use href="#ramaS"/></svg><svg class="ramita d" viewBox="0 0 150 150"><use href="#ramaS"/></svg><svg viewBox="0 0 120 120"><defs><radialGradient id="cera" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#e6c47e"/><stop offset=".45" stop-color="#b88a3e"/><stop offset="1" stop-color="#7a5722"/></radialGradient><radialGradient id="cera2" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#d9b46a"/><stop offset="1" stop-color="#94692c"/></radialGradient></defs>
+<path d="M60 4c8 0 10 6 17 7s12-3 17 3 2 11 6 16 11 6 11 14-6 9-5 16 7 11 3 18-11 5-15 10-3 12-10 15-11-2-17 0-9 9-17 8-9-7-15-10-12 0-16-6 0-11-4-16-11-6-12-14 5-10 5-17-7-11-3-18 11-4 15-9 2-12 9-15 11 2 16-1 6-8 14-8z" fill="url(#cera)"/>
+<circle cx="60" cy="60" r="38" fill="url(#cera2)" stroke="#7a5722" stroke-width="1.5" opacity=".95"/>
+<circle cx="60" cy="60" r="33" fill="none" stroke="#f3dfae" stroke-width="1" opacity=".7"/>
+<g fill="none" stroke="#f3dfae" stroke-width="1.4" stroke-linecap="round" opacity=".85"><path d="M38 78 C30 66 30 52 38 40"/><path d="M82 78 C90 66 90 52 82 40"/></g>
+<g fill="#f3dfae" opacity=".85"><ellipse cx="33" cy="70" rx="5" ry="2.2" transform="rotate(-60 33 70)"/><ellipse cx="31" cy="59" rx="5" ry="2.2" transform="rotate(-85 31 59)"/><ellipse cx="33" cy="48" rx="5" ry="2.2" transform="rotate(-115 33 48)"/><ellipse cx="87" cy="70" rx="5" ry="2.2" transform="rotate(60 87 70)"/><ellipse cx="89" cy="59" rx="5" ry="2.2" transform="rotate(85 89 59)"/><ellipse cx="87" cy="48" rx="5" ry="2.2" transform="rotate(115 87 48)"/></g>
+<text x="60" y="71" text-anchor="middle" font-family="Cormorant Garamond, serif" font-weight="700" font-size="28" fill="#6e4c1c" opacity=".55" dx="1" dy="1.2">P·O</text><text x="60" y="71" text-anchor="middle" font-family="Cormorant Garamond, serif" font-weight="700" font-size="28" fill="#fff3d2">P·O</text>
+<ellipse cx="46" cy="36" rx="14" ry="6" fill="#fff" opacity=".18" transform="rotate(-30 46 36)"/></svg></div>
+</div>
+<div class="sb-sub">Toca para abrir</div>
+</div>
+
+
 <div class="hojas" id="hojas" aria-hidden="true"></div>
 <header class="portada">
 <div class="rama tl" aria-hidden="true"><svg viewBox="0 0 150 150"><use href="#ramaS"/></svg></div><div class="rama tr" aria-hidden="true"><svg viewBox="0 0 150 150"><use href="#ramaS"/></svg></div>
@@ -346,6 +370,7 @@ const t=setInterval(tic,1000);tic();
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('si');io.unobserve(e.target)}}),{threshold:.12});
 const arranca=()=>document.querySelectorAll('.rv').forEach((el,k)=>{if(el.parentNode.id==='programa')el.style.transitionDelay=([...el.parentNode.children].indexOf(el)*.08)+'s';io.observe(el)});
 /* sobre */
+for(let i=0;i<10;i++){const b=document.createElement('i');b.className='bokeh';const z=30+Math.random()*90;b.style.width=b.style.height=z+'px';b.style.left=(Math.random()*100)+'%';b.style.bottom='-120px';b.style.animationDuration=(12+Math.random()*14)+'s';b.style.animationDelay=(-Math.random()*20)+'s';$('sobre').appendChild(b)}
 const o=$('sobre'),e=$('env');let ya=false;
 const abre=()=>{if(ya)return;ya=true;e.classList.add('abierto');setTimeout(()=>{o.classList.add('fuera');document.body.classList.remove('cerrado');scrollTo(0,0);arranca()},1700);setTimeout(()=>o.remove(),2600)};
 o.addEventListener('click',abre);o.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' ')abre()});
