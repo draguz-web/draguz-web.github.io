@@ -24,7 +24,7 @@
    LAYOUT: portada de paisaje, luego tarjetas centradas en una columna, cierre con montañas */
 :root{--olivo:#2f4a35;--olivo2:#4f6b4a;--hoja:#7d9771;--oro:#c9a15b;--oro2:#a9823f;--durazno:#f2c48d;--crema:#fbf6ea;--papel:#fffdf7;--tinta:#33382f}
 *{box-sizing:border-box;margin:0;padding:0;min-width:0}
-html{scroll-behavior:smooth}
+
 body{background:var(--crema);color:var(--tinta);font:16px/1.6 Montserrat,system-ui,sans-serif;overflow-x:clip}
 .serif{font-family:"Cormorant Garamond",Georgia,serif;font-variant-numeric:lining-nums}
 .script{font-family:"Great Vibes",cursive;font-weight:400}
@@ -76,9 +76,9 @@ background:linear-gradient(180deg,#f6dcb4 0%,#f2c48d 38%,#efb07a 60%,#e9a46f 100
 .escena{position:absolute;inset:auto 0 0 0;height:62%;z-index:1}
 .escena svg{position:absolute;inset:0;width:100%;height:100%}
 .sol{position:absolute;left:50%;bottom:40%;width:min(46vw,300px);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;
-background:radial-gradient(circle,#fff6dc 0%,#ffe3a8 45%,rgba(255,215,150,0) 70%);animation:brilla 5s ease-in-out infinite;z-index:0}
-@keyframes brilla{50%{transform:translateX(-50%) scale(1.08);opacity:.85}}
-.ave{position:absolute;z-index:1;width:26px;height:10px;animation:vuela linear infinite}
+background:radial-gradient(circle,#fff6dc 0%,#ffe3a8 45%,rgba(255,215,150,0) 70%);animation:brilla 5s ease-in-out infinite;z-index:0;will-change:opacity}
+@keyframes brilla{50%{opacity:.75}}
+.ave{will-change:transform;position:absolute;z-index:1;width:26px;height:10px;animation:vuela linear infinite}
 .ave svg{width:100%;height:100%;animation:aletea .6s ease-in-out infinite alternate}
 @keyframes aletea{to{transform:scaleY(.4)}}
 @keyframes vuela{from{transform:translateX(-10vw)}to{transform:translateX(110vw)}}
@@ -94,7 +94,7 @@ main{max-width:640px;margin:0 auto;padding:0 18px}
 .adorno i{height:1px;width:70px;background:linear-gradient(90deg,transparent,var(--oro),transparent)}
 .adorno svg{width:22px;height:22px}
 .mensaje{font-size:clamp(22px,5.4vw,27px);font-style:italic;line-height:1.45;color:#4a4a3d;max-width:30ch;margin:0 auto}
-.tarjeta{background:var(--papel);border-radius:24px;padding:34px 22px;box-shadow:0 18px 40px -22px rgba(47,74,53,.45),0 0 0 1px rgba(201,161,91,.25)}
+.tarjeta{background:var(--papel);border-radius:24px;padding:34px 22px;box-shadow:0 10px 24px -16px rgba(47,74,53,.45),0 0 0 1px rgba(201,161,91,.25)}
 
 .cuando{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;color:var(--olivo)}
 .cuando .lado{font-size:16px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;border-block:1px solid var(--oro);padding:8px 0}
@@ -155,8 +155,9 @@ main{max-width:640px;margin:0 auto;padding:0 18px}
 
 
 /* ---------- Adornos ---------- */
-body{background-color:var(--crema);background-image:radial-gradient(rgba(169,130,63,.07) 1px,transparent 1.2px),radial-gradient(ellipse at 0 30%,rgba(125,151,113,.12),transparent 40%),radial-gradient(ellipse at 100% 70%,rgba(242,196,141,.18),transparent 40%);background-size:18px 18px,100% 100%,100% 100%;background-attachment:scroll}
-.rama{position:absolute;top:0;left:0;pointer-events:none;width:150px;height:150px;z-index:3;transform-origin:0 0;animation:mece 6s ease-in-out infinite}
+body{background:linear-gradient(180deg,#fbf6ea,#f7efdc 50%,#fbf6ea)}
+.rama{position:absolute;top:0;left:0;pointer-events:none;width:150px;height:150px;z-index:3;transform-origin:0 0}
+.portada .rama{animation:mece 6s ease-in-out infinite;will-change:transform}
 .rama svg{width:100%;height:100%}
 .rama.tr{right:0;left:auto;transform-origin:100% 0;animation-name:mece2}.rama.tr svg{transform:scaleX(-1)}
 .rama.bl{bottom:0;top:auto;transform-origin:0 100%}.rama.bl svg{transform:scaleY(-1)}
@@ -168,7 +169,7 @@ body{background-color:var(--crema);background-image:radial-gradient(rgba(169,130
 
 .cierre .rama{width:110px;height:110px;opacity:.85}
 .cierre .script,.cierre p{position:relative;z-index:4}
-.chispa{position:absolute;width:6px;height:6px;border-radius:50%;background:radial-gradient(circle,#fff7d6,rgba(255,215,140,0));z-index:2;animation:chispa ease-in-out infinite;pointer-events:none}
+.chispa{will-change:transform,opacity;position:absolute;width:6px;height:6px;border-radius:50%;background:radial-gradient(circle,#fff7d6,rgba(255,215,140,0));z-index:2;animation:chispa ease-in-out infinite;pointer-events:none}
 @keyframes chispa{0%,100%{opacity:0;transform:translateY(0) scale(.6)}50%{opacity:1;transform:translateY(-30px) scale(1.4)}}
 .hojas{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden}
 .hoja{position:absolute;top:-30px;width:16px;height:8px;border-radius:50% 0;background:var(--hoja);opacity:.5;animation:cae linear infinite}
@@ -216,6 +217,7 @@ body{background-color:var(--crema);background-image:radial-gradient(rgba(169,130
 .confirmados{margin-top:14px;font-size:14px;color:var(--olivo2);font-weight:600}
 .rsvp .err{color:#9a3b2a;font-weight:600;text-align:center;min-height:1.2em}
 
+.portada.quieta *,.portada.quieta{animation-play-state:paused!important}
 .rv{opacity:0;transform:translateY(26px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
 .rv.si{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){*,*:before{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
@@ -256,7 +258,6 @@ body{background-color:var(--crema);background-image:radial-gradient(rgba(169,130
 </div>
 
 
-<div class="hojas" id="hojas" aria-hidden="true"></div>
 <header class="portada">
 <div class="rama tl" aria-hidden="true"><svg viewBox="0 0 150 150"><use href="#ramaS"/></svg></div><div class="rama tr" aria-hidden="true"><svg viewBox="0 0 150 150"><use href="#ramaS"/></svg></div>
 <div class="pre">Congregación Portal</div>
@@ -399,8 +400,8 @@ const esc=document.querySelector('.portada');
 for(let i=0;i<4;i++){const a=document.createElement('div');a.className='ave';a.style.top=(34+i*5+Math.random()*4)+'%';a.style.animationDuration=(16+i*5)+'s';a.style.animationDelay=(-i*4.5)+'s';a.style.transform='scale('+(0.7+Math.random()*.6)+')';
  a.innerHTML='<svg viewBox="0 0 26 10"><path d="M1 8 Q7 0 13 7 Q19 0 25 8" fill="none" stroke="#6b4a24" stroke-width="1.8" stroke-linecap="round"/></svg>';esc.appendChild(a)}
 /* chispas y hojas */
-for(let i=0;i<16;i++){const c=document.createElement('i');c.className='chispa';c.style.left=(Math.random()*100)+'%';c.style.top=(20+Math.random()*55)+'%';c.style.animationDuration=(3+Math.random()*4)+'s';c.style.animationDelay=(-Math.random()*6)+'s';esc.appendChild(c)}
-const H=$('hojas');for(let i=0;i<12;i++){const h=document.createElement('i');h.className='hoja'+(i%3==0?' o':'');h.style.left=(Math.random()*100)+'%';h.style.animationDuration=(14+Math.random()*12)+'s';h.style.animationDelay=(-Math.random()*24)+'s';H.appendChild(h)}
+for(let i=0;i<8;i++){const c=document.createElement('i');c.className='chispa';c.style.left=(Math.random()*100)+'%';c.style.top=(20+Math.random()*55)+'%';c.style.animationDuration=(3+Math.random()*4)+'s';c.style.animationDelay=(-Math.random()*6)+'s';esc.appendChild(c)}
+new IntersectionObserver(es=>es.forEach(e=>esc.classList.toggle('quieta',!e.isIntersecting))).observe(esc);
 /* cuenta regresiva */
 const meta=new Date('2026-12-12T16:30:00-06:00').getTime();
 function tic(){let d=Math.max(0,meta-Date.now());const s=Math.floor(d/1000);$('cd').textContent=Math.floor(s/86400);$('ch').textContent=Math.floor(s%86400/3600);$('cm').textContent=Math.floor(s%3600/60);$('cs').textContent=s%60;
