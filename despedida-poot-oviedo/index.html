@@ -2,8 +2,15 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta property="og:title" content="Despedida Familia Poot Oviedo">
-<meta property="og:description" content="Sábado 12 de diciembre, 4:30 p.m. · Salón de eventos Martínez">
-<meta property="og:image" content="https://draguz-web.github.io/despedida-poot-oviedo/invitacion.png">
+<meta property="og:description" content="Sábado 12 de diciembre, 4:30 p.m. · Salón de eventos Martínez. Toca para abrir tu invitación.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://draguz-web.github.io/despedida-poot-oviedo/">
+<meta property="og:image" content="https://draguz-web.github.io/despedida-poot-oviedo/vista-whatsapp.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Despedida Familia Poot Oviedo, sábado 12 de diciembre">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Sábado 12 de diciembre, 4:30 p.m. · Salón de eventos Martínez. ¡Te esperamos!">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#2f4a35">
 <title>Despedida Familia Poot Oviedo</title>
@@ -192,6 +199,23 @@ body{background-color:var(--crema);background-image:radial-gradient(rgba(169,130
 .btn.sec2{background:transparent;box-shadow:inset 0 0 0 2px var(--olivo)}
 .sello-sec{width:66px;height:66px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#dcb873,#a07a3a 70%,#7d5e2a);color:#fff8e6;font-family:"Cormorant Garamond",serif;font-weight:700;font-size:22px;box-shadow:0 6px 14px -6px rgba(0,0,0,.4),inset 0 0 0 3px rgba(255,255,255,.2)}
 
+.rsvp form{display:grid;gap:14px;text-align:left;max-width:420px;margin:0 auto}
+.rsvp .l{display:block;font-size:14px;font-weight:600;color:var(--olivo)}
+.rsvp input[type=text],.rsvp textarea{font:inherit;font-size:16px;width:100%;padding:12px 16px;border:2px solid rgba(79,107,74,.3);border-radius:14px;background:#fff;margin-top:6px}
+.rsvp textarea{min-height:80px;resize:vertical}
+.opc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.opc button{font:inherit;font-weight:600;min-height:52px;border-radius:14px;border:2px solid rgba(79,107,74,.35);background:#fff;color:var(--olivo);cursor:pointer;transition:all .2s}
+.opc button[aria-pressed=true]{background:linear-gradient(160deg,#4f6b4a,#2f4a35);color:#fff;border-color:transparent;box-shadow:0 8px 18px -10px rgba(47,74,53,.8)}
+.cont{display:flex;align-items:center;gap:14px;margin-top:6px}
+.cont button{width:48px;height:48px;border-radius:50%;border:2px solid var(--oro);background:#fff;color:var(--oro2);font-size:24px;font-weight:600;cursor:pointer;line-height:1}
+.cont output{font-family:"Cormorant Garamond",serif;font-size:36px;font-weight:700;color:var(--olivo);min-width:40px;text-align:center;font-variant-numeric:lining-nums}
+.rsvp .enviar{justify-self:center;margin-top:4px}
+.rsvp .gracias{display:none;padding:10px 0}
+.rsvp.listo form{display:none}.rsvp.listo .gracias{display:block}
+.gracias .script{font-size:48px;color:var(--oro2);line-height:1}
+.confirmados{margin-top:14px;font-size:14px;color:var(--olivo2);font-weight:600}
+.rsvp .err{color:#9a3b2a;font-weight:600;text-align:center;min-height:1.2em}
+
 .rv{opacity:0;transform:translateY(26px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
 .rv.si{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){*,*:before{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
@@ -318,6 +342,24 @@ body{background-color:var(--crema);background-image:radial-gradient(rgba(169,130
 </div>
 </section>
 
+<section class="sec rsvp" id="rsvp">
+<h2 class="titulo serif rv">Confirma tu asistencia</h2>
+<div class="adorno rv"><i></i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c2 4 6 6 10 6-4 0-8 2-10 6-2-4-6-6-10-6 4 0 8-2 10-6z"/></svg><i></i></div>
+<div class="tarjeta rv"><div class="rama tl" aria-hidden="true"><svg viewBox="0 0 150 150"><use href="#ramaS"/></svg></div><div class="rama br" aria-hidden="true"><svg viewBox="0 0 150 150"><use href="#ramaS"/></svg></div>
+<form id="fRsvp" novalidate>
+<p style="text-align:center">Ayúdanos a saber cuántos seremos para preparar los alimentos.</p>
+<div><label class="l" for="rNombre">Tu nombre o familia</label><input id="rNombre" type="text" maxlength="60" autocomplete="name" placeholder="Ej. Familia García" required></div>
+<div><span class="l">¿Nos acompañas?</span><div class="opc"><button type="button" id="rSi" aria-pressed="true">Sí, ahí estaré</button><button type="button" id="rNo" aria-pressed="false">No podré ir</button></div></div>
+<div id="rCuantos"><span class="l">¿Cuántas personas vienen, contándote?</span><div class="cont"><button type="button" id="rMenos" aria-label="Menos">−</button><output id="rN">1</output><button type="button" id="rMas" aria-label="Más">+</button></div></div>
+<div><label class="l" for="rMsj">Unas palabras para la familia (opcional)</label><textarea id="rMsj" maxlength="200" placeholder="Los vamos a extrañar…"></textarea></div>
+<p class="err" id="rErr" aria-live="polite"></p>
+<button class="btn enviar" type="submit" id="rEnviar">Enviar confirmación</button>
+</form>
+<div class="gracias" aria-live="polite"><div class="script">¡Gracias!</div><p id="rGracias">Tu respuesta quedó registrada.</p><button class="btn sec2" type="button" id="rOtra" style="margin-top:14px">Confirmar a alguien más</button></div>
+<p class="confirmados" id="rTotal"></p>
+</div>
+</section>
+
 <section class="sec album" id="album">
 <h2 class="titulo serif rv">Álbum de recuerdos</h2>
 <div class="adorno rv"><i></i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c2 4 6 6 10 6-4 0-8 2-10 6-2-4-6-6-10-6 4 0 8-2 10-6z"/></svg><i></i></div>
@@ -392,6 +434,24 @@ $('archivos').addEventListener('change',async ev=>{const fs=[...ev.target.files]
  est.textContent=(n?'¡Gracias! Se subieron '+n+' foto'+(n>1?'s':'')+'.':'')+(mal?' '+mal+' no se pudieron subir.':'')});
 $('cerrarVisor').onclick=()=>{$('visor').hidden=true};$('visor').addEventListener('click',ev=>{if(ev.target.id==='visor')$('visor').hidden=true});
 addEventListener('keydown',ev=>{if(ev.key==='Escape')$('visor').hidden=true});
+/* confirmación */
+{const f=$('fRsvp'),box=$('rsvp');let va=true,n=1;
+ const pinta=()=>{$('rSi').setAttribute('aria-pressed',va);$('rNo').setAttribute('aria-pressed',!va);$('rCuantos').style.display=va?'':'none';$('rN').textContent=n};
+ $('rSi').onclick=()=>{va=true;pinta()};$('rNo').onclick=()=>{va=false;pinta()};
+ $('rMenos').onclick=()=>{n=Math.max(1,n-1);pinta()};$('rMas').onclick=()=>{n=Math.min(20,n+1);pinta()};
+ const total=d=>{if(d&&d.ok&&d.personas)$('rTotal').textContent='Ya confirmaron '+d.personas+' persona'+(d.personas>1?'s':'')+'.'};
+ fetch(API+'?accion=rsvp').then(r=>r.json()).then(total).catch(()=>{});
+ try{const prev=JSON.parse(localStorage.getItem('rsvp-poot')||'null');if(prev){box.classList.add('listo');$('rGracias').textContent=prev.asiste?'Ya confirmaste '+prev.personas+' persona'+(prev.personas>1?'s':'')+' a nombre de '+prev.nombre+'.':'Gracias por avisarnos, '+prev.nombre+'.'}}catch(e){}
+ $('rOtra').onclick=()=>{box.classList.remove('listo');f.reset();va=true;n=1;pinta();$('rNombre').focus()};
+ f.addEventListener('submit',async ev=>{ev.preventDefault();const nombre=$('rNombre').value.trim();if(!nombre){$('rErr').textContent='Escribe tu nombre, por favor.';$('rNombre').focus();return}
+  $('rErr').textContent='';const b=$('rEnviar');b.disabled=true;b.textContent='Enviando…';
+  const datos={accion:'rsvp',nombre,asiste:va,personas:va?n:0,mensaje:$('rMsj').value.trim()};
+  try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(datos)});const d=await r.json();
+   if(!d.ok)throw 0;total(d);try{localStorage.setItem('rsvp-poot',JSON.stringify(datos))}catch(e){}
+   $('rGracias').textContent=va?'¡Te esperamos, '+nombre+'! Registramos '+n+' persona'+(n>1?'s':'')+'.':'Gracias por avisarnos, '+nombre+'. Te vamos a extrañar.';box.classList.add('listo')}
+  catch(e){$('rErr').textContent='No se pudo enviar. Revisa tu internet e intenta de nuevo.'}
+  b.disabled=false;b.textContent='Enviar confirmación'});
+ pinta();}
 carga();setInterval(()=>{if($('visor').hidden)carga()},60000);
 }</script>
 </body></html>
