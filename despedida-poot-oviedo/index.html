@@ -187,7 +187,7 @@ Tel. <a href="tel:+528122154465">81 2215 4465</a><br>
 <p class="estado" id="estado" aria-live="polite"></p>
 <div class="galeria" id="galeria"></div>
 </div>
-<div class="visor" id="visor" hidden><img id="visorImg" alt=""><span id="visorTxt"></span><button id="cerrarVisor" aria-label="Cerrar">×</button></div>
+<div class="visor" id="visor" hidden><img id="visorImg" alt="" referrerpolicy="no-referrer"><span id="visorTxt"></span><button id="cerrarVisor" aria-label="Cerrar">×</button></div>
 <div class="cierre rv">¡Te esperamos!</div>
 </div>
 <script>{const o=document.getElementById('sobre'),e=document.getElementById('env');let ya=false;
@@ -201,13 +201,13 @@ const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.tar
 let empezar=()=>{let n=0;els.forEach(el=>{const r=el.getBoundingClientRect();if(r.top<innerHeight){el.style.transitionDelay=(n++*0.12)+'s'}else if(el.tagName=='LI'){el.style.transitionDelay=([...el.parentNode.children].indexOf(el)*0.1)+'s'}io.observe(el)})};
 const sb=document.getElementById('sobre');if(sb){sb.addEventListener('click',()=>setTimeout(empezar,1700),{once:true})}else empezar();}</script>
 <script>{
-const API='';
+const API='https://script.google.com/macros/s/AKfycbxCX_MDSx1_EWxD8gAXsN3QEzYehrvJiLNHMLXJYehXK9yLCHi0n_ERqEHarlny3B8S/exec';
 const $=id=>document.getElementById(id),gal=$('galeria'),est=$('estado');
 const foto=(id,w)=>'https://lh3.googleusercontent.com/d/'+encodeURIComponent(id)+'=w'+w;
 let fotos=[];
 function pinta(){gal.innerHTML='';
  if(!fotos.length){const p=document.createElement('p');p.className='vacio';p.textContent='Aún no hay fotos. ¡Sé el primero en compartir una!';gal.appendChild(p);return}
- fotos.forEach(f=>{const b=document.createElement('button');const i=document.createElement('img');i.loading='lazy';i.alt='Foto'+(f.autor?' de '+f.autor:'');i.src=foto(f.id,500);b.appendChild(i);
+ fotos.forEach(f=>{const b=document.createElement('button');const i=document.createElement('img');i.loading='lazy';i.referrerPolicy='no-referrer';i.alt='Foto'+(f.autor?' de '+f.autor:'');i.src=foto(f.id,500);b.appendChild(i);
   b.onclick=()=>{$('visorImg').src=foto(f.id,1600);$('visorTxt').textContent=f.autor?'Foto de '+f.autor:'';$('visor').hidden=false};gal.appendChild(b)})}
 async function carga(){if(!API){est.textContent='El álbum se activará muy pronto.';return}
  try{const r=await fetch(API);const d=await r.json();if(d.ok){fotos=d.fotos;pinta()}}catch(e){est.textContent='No se pudieron cargar las fotos. Intenta más tarde.'}}
