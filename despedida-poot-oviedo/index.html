@@ -67,13 +67,19 @@ font-family:"Great Vibes",cursive;color:var(--oro2);font-size:clamp(28px,8vw,44p
 .sb-orn{display:flex;align-items:center;gap:10px;color:#c9a15b;margin-top:-14px}.sb-orn i{height:1px;width:60px;background:linear-gradient(90deg,transparent,#c9a15b,transparent)}
 
 /* ---------- Portada ---------- */
-.portada{position:relative;min-height:100svh;display:flex;flex-direction:column;align-items:center;padding:clamp(56px,11vh,110px) 20px 0;text-align:center;overflow:hidden;
+.portada{position:relative;min-height:100svh;display:flex;flex-direction:column;align-items:center;padding:clamp(118px,17vh,170px) 20px 0;text-align:center;overflow:hidden;
 background:linear-gradient(180deg,#f6dcb4 0%,#f2c48d 38%,#efb07a 60%,#e9a46f 100%)}
-.portada .pre{font-size:12px;letter-spacing:.35em;text-transform:uppercase;color:var(--olivo);font-weight:600;position:relative;z-index:2}
-.portada h1{font-size:clamp(84px,22vw,170px);line-height:.95;color:#fffaf0;text-shadow:0 4px 24px rgba(169,110,50,.45);margin:10px 0 0;position:relative;z-index:2}
-.portada .fam{font-size:clamp(28px,7vw,48px);font-weight:700;color:var(--olivo);position:relative;z-index:2;line-height:1.1}
-.portada .fecha-c{margin-top:14px;font-size:14px;letter-spacing:.2em;text-transform:uppercase;color:#6b4a24;font-weight:600;position:relative;z-index:2}
-.escena{position:absolute;inset:auto 0 0 0;height:62%;z-index:1}
+.portada .pre{font-size:12px;letter-spacing:.42em;margin-bottom:clamp(14px,2.4vh,24px);text-transform:uppercase;color:var(--olivo);font-weight:600;position:relative;z-index:2}
+.portada h1{font-size:clamp(80px,21vw,170px);line-height:1.1;padding:0 .15em;color:#fffaf0;text-shadow:0 2px 0 rgba(169,110,50,.25),0 6px 30px rgba(169,110,50,.55);margin:0 0 clamp(10px,2vh,22px);position:relative;z-index:2}
+.portada .fam{font-size:clamp(28px,7.2vw,50px);font-weight:700;color:var(--olivo);position:relative;z-index:2;line-height:1.1;letter-spacing:.02em}
+.portada .div{position:relative;z-index:2;display:flex;align-items:center;gap:10px;color:#a9823f;margin:clamp(12px,2vh,20px) 0}.portada .div i{height:1px;width:56px;background:linear-gradient(90deg,transparent,#a9823f,transparent)}
+.portada .fecha-c{font-size:13px;letter-spacing:.24em;text-transform:uppercase;color:#5a3d1c;font-weight:600;position:relative;z-index:2;padding:10px 26px 8px;border:1px solid rgba(169,130,63,.7);border-radius:18px;background:rgba(255,250,240,.35);display:flex;flex-direction:column;align-items:center;gap:2px;white-space:nowrap}
+.portada .fecha-c b{font-family:"Cormorant Garamond",serif;font-size:24px;letter-spacing:.04em;text-transform:none;color:#2f4a35;font-variant-numeric:lining-nums;line-height:1.1}
+.portada .e{opacity:0;transform:translateY(18px);transition:opacity 1s ease,transform 1.1s cubic-bezier(.2,.7,.2,1),filter 1.2s ease}
+.portada h1.e{transform:scale(.86);filter:blur(8px)}
+.portada.entra .e{opacity:1;transform:none;filter:none}
+.portada.entra .pre{transition-delay:.1s}.portada.entra h1{transition-delay:.35s}.portada.entra .fam{transition-delay:.8s}.portada.entra .div{transition-delay:1s}.portada.entra .fecha-c{transition-delay:1.15s}
+.escena{position:absolute;inset:auto 0 0 0;height:56%;z-index:1}
 .escena svg{position:absolute;inset:0;width:100%;height:100%}
 .sol{position:absolute;left:50%;bottom:40%;width:min(46vw,300px);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;
 background:radial-gradient(circle,#fff6dc 0%,#ffe3a8 45%,rgba(255,215,150,0) 70%);animation:brilla 5s ease-in-out infinite;z-index:0;will-change:opacity}
@@ -220,7 +226,7 @@ body{background:linear-gradient(180deg,#fbf6ea,#f7efdc 50%,#fbf6ea)}
 .portada.quieta *,.portada.quieta{animation-play-state:paused!important}
 .rv{opacity:0;transform:translateY(26px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
 .rv.si{opacity:1;transform:none}
-@media(prefers-reduced-motion:reduce){*,*:before{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.portada .e{opacity:1;transform:none;filter:none}*,*:before{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
 </style></head><body class="cerrado">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="ramaS">
 <path d="M4 4 C40 18 70 46 100 96 M30 14 C34 30 44 40 58 44 M56 40 C62 58 74 66 90 70" fill="none" stroke="#4f6b4a" stroke-width="2"/>
@@ -260,10 +266,11 @@ body{background:linear-gradient(180deg,#fbf6ea,#f7efdc 50%,#fbf6ea)}
 
 <header class="portada">
 <div class="rama tl" aria-hidden="true"><svg viewBox="0 0 150 150"><use href="#ramaS"/></svg></div><div class="rama tr" aria-hidden="true"><svg viewBox="0 0 150 150"><use href="#ramaS"/></svg></div>
-<div class="pre">Congregación Portal</div>
-<h1 class="script">Despedida</h1>
-<div class="fam serif">Familia Poot Oviedo</div>
-<div class="fecha-c">Sábado 12 · Diciembre</div>
+<div class="pre e">Congregación Portal</div>
+<h1 class="script e">Despedida</h1>
+<div class="fam serif e">Familia Poot Oviedo</div>
+<div class="div e" aria-hidden="true"><i></i><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c2 4 6 6 10 6-4 0-8 2-10 6-2-4-6-6-10-6 4 0 8-2 10-6z"/></svg><i></i></div>
+<div class="fecha-c e"><span>Sábado 12 de diciembre</span><b>4:30 p.m.</b></div>
 <div class="escena">
 <div class="sol"></div>
 <svg viewBox="0 0 400 260" preserveAspectRatio="none" aria-hidden="true">
@@ -413,7 +420,7 @@ const arranca=()=>document.querySelectorAll('.rv').forEach((el,k)=>{if(el.parent
 /* sobre */
 for(let i=0;i<10;i++){const b=document.createElement('i');b.className='bokeh';const z=30+Math.random()*90;b.style.width=b.style.height=z+'px';b.style.left=(Math.random()*100)+'%';b.style.bottom='-120px';b.style.animationDuration=(12+Math.random()*14)+'s';b.style.animationDelay=(-Math.random()*20)+'s';$('sobre').appendChild(b)}
 const o=$('sobre'),e=$('env');let ya=false;
-const abre=()=>{if(ya)return;ya=true;e.classList.add('abierto');setTimeout(()=>{o.classList.add('fuera');document.body.classList.remove('cerrado');scrollTo(0,0);arranca()},1700);setTimeout(()=>o.remove(),2600)};
+const abre=()=>{if(ya)return;ya=true;e.classList.add('abierto');setTimeout(()=>{o.classList.add('fuera');esc.classList.add('entra');document.body.classList.remove('cerrado');scrollTo(0,0);arranca()},1700);setTimeout(()=>o.remove(),2600)};
 o.addEventListener('click',abre);o.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' ')abre()});
 /* álbum */
 const API='https://script.google.com/macros/s/AKfycbxCX_MDSx1_EWxD8gAXsN3QEzYehrvJiLNHMLXJYehXK9yLCHi0n_ERqEHarlny3B8S/exec';
