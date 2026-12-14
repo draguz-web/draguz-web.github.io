@@ -1,6 +1,6 @@
 {
-  "version": "1.4.0",
+  "version": "1.5.0",
   "url": "https://draguz-web.github.io/apps/cronometro-pantalla-2/CronometroPantalla2.exe",
-  "sha256": "248567c4eed1bff94710b72ed6dd781ebd805ff1d62ea677e5bfd6b9e3e761c4",
-  "notas": "Programa de la semana desde wol.jw.org y brinco entre asignaciones."
+  "sha256": "81576ff120b6dfa04d6b61beb9d60ebf9e69a40db5294d81b481888ec5186d98",
+  "notas": "Ventana que se agranda y maximiza, con barra morada como JW Library."
 }
