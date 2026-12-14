@@ -1,6 +1,6 @@
 {
-  "version": "1.6.0",
+  "version": "1.7.0",
   "url": "https://draguz-web.github.io/apps/cronometro-pantalla-2/CronometroPantalla2.exe",
-  "sha256": "a1116db205955b856af29622de66f164510ee3b384917cce8fdb5d70ffc39ddc",
-  "notas": "Control desde el celular con código QR."
+  "sha256": "59da7bf2718d5c8c7e42416ccf6da968ecec56d10b6b40a2d2617e1c78a23d6f",
+  "notas": "Estilos de reloj, nombre de la asignación, 6 semanas sin internet e instalador."
 }
