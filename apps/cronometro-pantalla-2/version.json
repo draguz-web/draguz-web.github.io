@@ -1,6 +1,6 @@
 {
-  "version": "1.4.0",
+  "version": "1.6.0",
   "url": "https://draguz-web.github.io/apps/cronometro-pantalla-2/CronometroPantalla2.exe",
-  "sha256": "248567c4eed1bff94710b72ed6dd781ebd805ff1d62ea677e5bfd6b9e3e761c4",
-  "notas": "Programa de la semana desde wol.jw.org y brinco entre asignaciones."
+  "sha256": "a1116db205955b856af29622de66f164510ee3b384917cce8fdb5d70ffc39ddc",
+  "notas": "Control desde el celular con código QR."
 }
