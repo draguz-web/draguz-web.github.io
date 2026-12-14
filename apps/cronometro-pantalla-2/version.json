@@ -1,6 +1,6 @@
 {
-  "version": "1.2.0",
+  "version": "1.3.0",
   "url": "https://draguz-web.github.io/apps/cronometro-pantalla-2/CronometroPantalla2.exe",
-  "sha256": "b647810ac7e2be4836c805f5331ce998558a4cdcf673b8498353b4fdea9f2bff",
-  "notas": "Actualización automática y diseño nuevo."
+  "sha256": "6c4d95c81b9c888c70cd8dc569da3fcaca894ac9e6a6538971774be15d39abdf",
+  "notas": "Diseño igual a JW Library: morado, menú lateral y página de ajustes."
 }
