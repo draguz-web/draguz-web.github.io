@@ -1,6 +1,6 @@
 {
-  "version": "2.0.0",
+  "version": "2.1.0",
   "url": "https://draguz-web.github.io/apps/probador-checador/ProbadorChecador.exe",
-  "sha256": "7e62c34d3666b9bd47b4f42c196f7268a671721b7a52a2eb0853e968531af8b0",
-  "notas": "Reporte de jornada conforme a la LFT, foto con webcam, alta de usuarios y registro de huellas, actualización automática."
+  "sha256": "80d7ab6da0a9fa742af1c57a2e68562a515c1814b8c1d42afa43d4d493ad2b0d",
+  "notas": "Foto desde cámara IP Hikvision en cada checada."
 }
