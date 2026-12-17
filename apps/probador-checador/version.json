@@ -1,6 +1,6 @@
 {
-  "version": "2.1.0",
+  "version": "2.2.0",
   "url": "https://draguz-web.github.io/apps/probador-checador/ProbadorChecador.exe",
-  "sha256": "80d7ab6da0a9fa742af1c57a2e68562a515c1814b8c1d42afa43d4d493ad2b0d",
-  "notas": "Foto desde cámara IP Hikvision en cada checada."
+  "sha256": "0ca473bfe4f92a4bb72aa40cbd30fd245db172d119af0fa0fdfccf6f884e614a",
+  "notas": "Diseño nuevo: menú lateral, tablas más claras y estado de conexión."
 }
