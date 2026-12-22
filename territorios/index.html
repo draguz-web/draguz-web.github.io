@@ -1115,17 +1115,22 @@ function dentro(pt,poly){let c=false;for(let i=0,j=poly.length-1;i<poly.length;j
   if((a[0]>pt[0])!==(b[0]>pt[0])&&pt[1]<(b[1]-a[1])*(pt[0]-a[0])/(b[0]-a[0])+a[1])c=!c;}return c;}
 const nombreCorto=n=>n.replace(/^Calle\s+/i,"").replace(/^Avenida\s+/i,"Av. ").replace(/^Privada\s+/i,"Priv. ").replace(/^Carretera\s+/i,"Carr. ").replace(/^Antiguo Camino\s+/i,"Camino ");
 // Oculta letreros que se enciman (prioridad: territorio > manzana > calle > lugar)
-function despejar(cont){
-  const sel=[[".etq",0],[".mz",0],[".calleEtq span",1],[".lugarEtq span",0]];const ok=[];
-  const caja=(el,rot)=>{const r=el.getBoundingClientRect();if(!r.width)return null;const cx=r.left+r.width/2,cy=r.top+r.height/2;
-    let a=0;if(rot){const mt=/rotate\((-?[\d.]+)deg\)/.exec(el.style.transform);a=mt?+mt[1]*Math.PI/180:0;}
-    const w=(rot?el.offsetWidth:r.width)/2+2,hh=(rot?el.offsetHeight:r.height)/2+1;return{cx,cy,w,h:hh,a};};
+// Oculta letreros que se enciman (prioridad: territorio > manzana > calle > lugar). Sin leer el DOM: rápido en celular.
+const _cv=document.createElement("canvas").getContext("2d");const _anchos={};
+function anchoTxt(t,px){const k=px+"|"+t;if(_anchos[k]==null){_cv.font=`600 ${px}px system-ui,-apple-system,Segoe UI,Roboto,sans-serif`;_anchos[k]=_cv.measureText(t).width;}return _anchos[k];}
+function despejar(m,extra){
+  const cont=m.getContainer(),acc=[],grid=new Map(),C=80;
+  const aabb=b=>{const c=Math.abs(Math.cos(b.a)),s=Math.abs(Math.sin(b.a));const ex=b.w*c+b.h*s,ey=b.w*s+b.h*c;return[b.x-ex,b.y-ey,b.x+ex,b.y+ey];};
   const ejes=b=>[[Math.cos(b.a),Math.sin(b.a)],[-Math.sin(b.a),Math.cos(b.a)]];
-  const choca=(p,q)=>{for(const ax of ejes(p).concat(ejes(q))){const d=Math.abs((q.cx-p.cx)*ax[0]+(q.cy-p.cy)*ax[1]);
-    const rp=[p,q].map(b=>{const[e1,e2]=ejes(b);return b.w*Math.abs(e1[0]*ax[0]+e1[1]*ax[1])+b.h*Math.abs(e2[0]*ax[0]+e2[1]*ax[1]);});
-    if(d>rp[0]+rp[1])return false;}return true;};
-  sel.forEach(([s,rot])=>cont.querySelectorAll(s).forEach(el=>{el.style.visibility="";const b=caja(el,rot);if(!b)return;
-    if(ok.some(o=>choca(o,b)))el.style.visibility="hidden";else ok.push(b);}));
+  const choca=(p,q)=>{for(const ax of ejes(p).concat(ejes(q))){const d=Math.abs((q.x-p.x)*ax[0]+(q.y-p.y)*ax[1]);let r=0;
+    for(const b of[p,q]){const[e1,e2]=ejes(b);r+=b.w*Math.abs(e1[0]*ax[0]+e1[1]*ax[1])+b.h*Math.abs(e2[0]*ax[0]+e2[1]*ax[1]);}if(d>r)return false;}return true;};
+  const probar=b=>{const bb=aabb(b);const x0=Math.floor(bb[0]/C),x1=Math.floor(bb[2]/C),y0=Math.floor(bb[1]/C),y1=Math.floor(bb[3]/C);
+    for(let i=x0;i<=x1;i++)for(let j=y0;j<=y1;j++){const g=grid.get(i+","+j);if(g)for(const o of g)if(choca(o,b))return false;}
+    for(let i=x0;i<=x1;i++)for(let j=y0;j<=y1;j++){const k=i+","+j;if(!grid.has(k))grid.set(k,[]);grid.get(k).push(b);}return true;};
+  const fijo=(sel,w,h)=>cont.querySelectorAll(sel).forEach(el=>{const p=L.DomUtil.getPosition(el);if(!p)return;
+    el.style.visibility=probar({x:p.x,y:p.y,w:w/2+1,h:h/2+1,a:0})?"":"hidden";});
+  fijo(".etq",30,30);fijo(".mz",20,16);
+  (extra||[]).forEach(it=>{const p=m.latLngToLayerPoint(it.ll);const b=it.caja(p);it.el.style.visibility=probar(b)?"":"hidden";});
 }
 function centro(pts){let x=0,y=0;pts.forEach(p=>{x+=p[0];y+=p[1]});return[x/pts.length,y/pts.length];}
 function centroCaja(pts){let a=90,b=-90,c=180,d=-180;pts.forEach(p=>{a=Math.min(a,p[0]);b=Math.max(b,p[0]);c=Math.min(c,p[1]);d=Math.max(d,p[1])});return[(a+b)/2,(c+d)/2];}
@@ -1147,34 +1152,43 @@ function borradorDe(n){
 const r6=v=>+v.toFixed(6);
 
 // ---------- mapa propio de la zona (vectorial, sin internet) ----------
+// ---------- mapa propio de la zona (vectorial, sin internet) ----------
 function zonaVectorial(m){
   if(typeof VIAS==="undefined")return L.layerGroup();
   m.createPane("zonaFondo").style.zIndex=150;m.createPane("zonaTxt").style.zIndex=450;
   m.getPane("zonaTxt").style.pointerEvents="none";
-  const rnd=L.canvas({pane:"zonaFondo",padding:.5});
-  const grupo=L.layerGroup(),txt=L.layerGroup(),lug=L.layerGroup();
+  const rnd=L.canvas({pane:"zonaFondo",padding:.3,tolerance:0});
+  const grupo=L.layerGroup(),txt=L.layerGroup();
   const ANCHO={3:11,2:9,1:6.5,0:4,"-1":2};
-  const borde=[],relleno=[];
-  [-1,0,1,2,3].forEach(k=>VIAS.filter(v=>v[0]===k).forEach(v=>{
-    borde.push([k,L.polyline(v[1],{renderer:rnd,color:k>=2?"#e0c27a":"#c9ccd1",weight:1,interactive:false,lineCap:"round",lineJoin:"round",dashArray:k<0?"2 4":null})]);}));
-  [0,1,2,3].forEach(k=>VIAS.filter(v=>v[0]===k).forEach(v=>{
-    relleno.push([k,L.polyline(v[1],{renderer:rnd,color:k===3?"#ffe9a8":k===2?"#fff4cc":"#ffffff",weight:1,interactive:false,lineCap:"round",lineJoin:"round"})]);}));
+  const porClase=k=>VIAS.filter(v=>v[0]===k).map(v=>v[1]);
+  // Una sola figura por tipo de calle (en vez de miles): mucho más rápido
+  const borde=[-1,0,1,2,3].map(k=>[k,L.polyline(porClase(k),{renderer:rnd,color:k>=2?"#e0c27a":"#c9ccd1",weight:1,interactive:false,lineCap:"round",lineJoin:"round",dashArray:k<0?"2 4":null,smoothFactor:1.5})]);
+  const relleno=[0,1,2,3].map(k=>[k,L.polyline(porClase(k),{renderer:rnd,color:k===3?"#ffe9a8":k===2?"#fff4cc":"#ffffff",weight:1,interactive:false,lineCap:"round",lineJoin:"round",smoothFactor:1.5})]);
   borde.forEach(x=>grupo.addLayer(x[1]));relleno.forEach(x=>grupo.addLayer(x[1]));
-  ETQ_CALLES.forEach(([n,la,lo,a])=>txt.addLayer(L.marker([la,lo],{interactive:false,pane:"zonaTxt",
-    icon:L.divIcon({className:"calleEtq",iconSize:[0,0],html:`<span style="transform:translate(-50%,-50%) rotate(${a}deg)">${nombreCorto(n).replace(/&/g,"&amp;").replace(/</g,"&lt;")}</span>`})})));
-  LUGARES.forEach(([i,n,la,lo])=>lug.addLayer(L.marker([la,lo],{interactive:false,pane:"zonaTxt",
-    icon:L.divIcon({className:"lugarEtq",iconSize:[0,0],html:`<span><b>${i}</b> ${n.replace(/&/g,"&amp;").replace(/</g,"&lt;")}</span>`})})));
+  const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+  const items=ETQ_CALLES.map(([n,la,lo,a])=>({tipo:"c",ll:L.latLng(la,lo),t:nombreCorto(n),a,mk:null}))
+    .concat(LUGARES.map(([i,n,la,lo])=>({tipo:"l",ll:L.latLng(la,lo),t:n,i,mk:null})));
+  function crear(it){const html=it.tipo==="c"?`<span style="transform:translate(-50%,-50%) rotate(${it.a}deg)">${esc(it.t)}</span>`:`<span><b>${it.i}</b> ${esc(it.t)}</span>`;
+    it.mk=L.marker(it.ll,{interactive:false,keyboard:false,pane:"zonaTxt",icon:L.divIcon({className:it.tipo==="c"?"calleEtq":"lugarEtq",iconSize:[0,0],html})});
+    return it.mk;}
+  let activos=[];
+  function refrescar(){if(!m.hasLayer(grupo))return;const z=m.getZoom(),b=m.getBounds().pad(.15),px=z<17?10:11;
+    const verC=z>=16.25,verL=z>=15.75;activos=[];
+    items.forEach(it=>{const ve=(it.tipo==="c"?verC:verL)&&b.contains(it.ll);
+      if(ve){if(!it.mk)crear(it);if(!txt.hasLayer(it.mk))txt.addLayer(it.mk);activos.push(it);}
+      else if(it.mk&&txt.hasLayer(it.mk))txt.removeLayer(it.mk);});
+    const extra=activos.filter(it=>it.mk._icon).map(it=>{const el=it.mk._icon.firstChild;
+      if(it.tipo==="c"){const w=anchoTxt(it.t,px)/2+2,a=it.a*Math.PI/180;return{ll:it.ll,el,caja:p=>({x:p.x,y:p.y,w,h:7,a})};}
+      const w=(anchoTxt(it.t,10.5)+18)/2;return{ll:it.ll,el,caja:p=>({x:p.x-8+w,y:p.y,w,h:8,a:0})};});
+    despejar(m,extra);}
   function ajustar(){if(!m.hasLayer(grupo))return;const z=m.getZoom(),f=Math.pow(2,z-17);
     borde.forEach(([k,l])=>l.setStyle({weight:Math.max(k<0?1:1.5,(ANCHO[k]+2)*f)}));
     relleno.forEach(([k,l])=>l.setStyle({weight:Math.max(.8,ANCHO[k]*f)}));
-    if(z>=16.25)txt.addTo(m);else m.removeLayer(txt);
-    if(z>=15.75)lug.addTo(m);else m.removeLayer(lug);
-    m.getContainer().classList.toggle("txtChico",z<17);}
-  let tDesp=null;const desp=()=>{clearTimeout(tDesp);tDesp=setTimeout(()=>despejar(m.getContainer()),60);};
-  m.on("zoomend layeradd",desp);
-  m.on("zoomend",ajustar);
-  grupo.on("add",()=>{m.getContainer().classList.add("fondoZona");setTimeout(ajustar,0);});
-  grupo.on("remove",()=>{m.getContainer().classList.remove("fondoZona");m.removeLayer(txt);m.removeLayer(lug);});
+    m.getContainer().classList.toggle("txtChico",z<17);refrescar();}
+  let tR=null;const luego=()=>{clearTimeout(tR);tR=setTimeout(refrescar,80);};
+  m.on("zoomend",ajustar);m.on("moveend",luego);m.on("layeradd",e=>{if(e.layer instanceof L.Marker&&e.layer.options.pane!=="zonaTxt")luego();});
+  grupo.on("add",()=>{m.getContainer().classList.add("fondoZona");txt.addTo(m);setTimeout(ajustar,0);});
+  grupo.on("remove",()=>{m.getContainer().classList.remove("fondoZona");m.removeLayer(txt);});
   return grupo;
 }
 
@@ -1185,7 +1199,7 @@ function motorOSM(){
   const enWeb=location.protocol.startsWith("http");
   const capas={calles:esri(),
     sat:L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,attribution:"Imágenes © Esri"})};
-  const m=L.map("mapa",{tap:true,zoomSnap:0.25,maxZoom:20}).setView(CENTRO_INICIAL,15);
+  const m=L.map("mapa",{tap:true,zoomSnap:0.25,maxZoom:20,preferCanvas:true}).setView(CENTRO_INICIAL,15);
   capas.zona=zonaVectorial(m);
   (typeof VIAS!=="undefined"?capas.zona:capas.calles).addTo(m);
   let cargadas=typeof VIAS!=="undefined"?1:0;for(const k of["calles","sat"])capas[k].on("tileload",()=>{cargadas++;const a=document.getElementById("sinMapa");if(a)a.remove();});
