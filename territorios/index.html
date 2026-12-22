@@ -1267,12 +1267,21 @@ function pintarMapa(){
     (bor?` <b>${bor} áreas son borrador</b> (borde tenue): ábrelas y toca «Ajustar el área» para dejarlas exactas.`:"")+
     (sin?` Faltan ${sin} por dibujar.`:"");
 }
-function verTodo(){if(!M)return;if(soloN){soloN=null;pintarMapa();}let pts=[];
+function verTodo(){const fr=document.getElementById("mymaps");if(document.getElementById("capa").value==="mymaps"&&fr.dataset.src){fr.src=fr.dataset.src;document.getElementById("barraSolo").style.display="none";}if(!M)return;if(soloN){soloN=null;pintarMapa();}let pts=[];
   TERRITORIOS.forEach(t=>{const e=D.t[t.n];if(e.poly)pts=pts.concat(e.poly);});
   if(!pts.length&&REF)REF.calles.forEach(w=>pts=pts.concat(w.g));
   M.fit(pts);}
 function aInteractivo(){const s=document.getElementById("capa");if(s.value==="mymaps"){s.value="calles";s.onchange({target:s});}}
-function verTerritorio(n){aInteractivo();soloN=n;pintarMapa();const e=D.t[n];if(M&&e.poly){M.fit(e.poly);setTimeout(()=>{M.resize();M.fit(e.poly);},150);}}
+function zoomMyMaps(n){const e=D.t[n],fr=document.getElementById("mymaps");if(!e.poly||!fr.dataset.src)return false;
+  const la=e.poly.map(p=>p[0]),lo=e.poly.map(p=>p[1]);const c=[(Math.min(...la)+Math.max(...la))/2,(Math.min(...lo)+Math.max(...lo))/2];
+  const wm=(Math.max(...lo)-Math.min(...lo))*111320*Math.cos(c[0]*Math.PI/180),hm=(Math.max(...la)-Math.min(...la))*110574;
+  const W=(fr.clientWidth||360)-60,H=(fr.clientHeight||500)-60,mpp=Math.max(wm/W,hm/H,0.3);
+  const z=Math.max(14,Math.min(19,Math.floor(Math.log2(156543.03*Math.cos(c[0]*Math.PI/180)/mpp))));
+  fr.src=fr.dataset.src+`&ll=${c[0].toFixed(6)},${c[1].toFixed(6)}&z=${z}`;
+  document.getElementById("barraSolo").style.display="flex";document.getElementById("soloTxt").textContent=`Territorio ${n} en Google Maps`;return true;}
+function verTerritorio(n){const s=document.getElementById("capa");
+  if(s.value==="mymaps"&&zoomMyMaps(n))return;
+  aInteractivo();soloN=n;pintarMapa();const e=D.t[n];if(M&&e.poly){M.fit(e.poly);setTimeout(()=>{M.resize();M.fit(e.poly);},150);}}
 function miUbicacion(){
   if(!navigator.geolocation)return aviso("Este celular no comparte ubicación");
   navigator.geolocation.getCurrentPosition(p=>{const ll=[p.coords.latitude,p.coords.longitude];
