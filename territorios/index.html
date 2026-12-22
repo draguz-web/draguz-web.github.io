@@ -1200,7 +1200,14 @@ function motorOSM(){
   const capas={calles:esri(),
     sat:L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,attribution:"Imágenes © Esri"})};
   const m=L.map("mapa",{tap:true,zoomSnap:0.25,maxZoom:20,preferCanvas:true}).setView(CENTRO_INICIAL,15);
-  capas.zona=zonaVectorial(m);
+  // En la página web: cuadros pre-dibujados (rápidos en celular). Abierto como archivo: dibujo vectorial.
+  if(location.protocol.startsWith("http")){
+    capas.zona=L.tileLayer("tiles/{z}/{x}/{y}.png",{tileSize:256,minNativeZoom:14,maxNativeZoom:18,maxZoom:20,
+      bounds:L.latLngBounds([25.6165,-100.1235],[25.6405,-100.0915]),attribution:"Calles © OpenStreetMap / Overture",className:"cuadrosZona"});
+    capas.zona.on("add",()=>m.getContainer().classList.add("fondoZona"));capas.zona.on("remove",()=>m.getContainer().classList.remove("fondoZona"));
+  }else capas.zona=zonaVectorial(m);
+  {let tD=null;const d=()=>{clearTimeout(tD);tD=setTimeout(()=>{if(!m.hasLayer(capas.zona)||capas.zona instanceof L.TileLayer)despejar(m);},80);};
+   m.on("zoomend",d);m.on("layeradd",e=>{if(e.layer instanceof L.Marker&&e.layer.options.pane!=="zonaTxt")d();});}
   (typeof VIAS!=="undefined"?capas.zona:capas.calles).addTo(m);
   let cargadas=typeof VIAS!=="undefined"?1:0;for(const k of["calles","sat"])capas[k].on("tileload",()=>{cargadas++;const a=document.getElementById("sinMapa");if(a)a.remove();});
   if(false){let fallos=0;capas.calles.on("tileerror",()=>{if(++fallos===4&&!cargadas){m.removeLayer(capas.calles);capas.calles=esri();
