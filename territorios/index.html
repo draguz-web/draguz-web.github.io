@@ -1122,11 +1122,11 @@ function motorOSM(){
   const esri=()=>L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,attribution:"Mapa © Esri"});
   const carto=()=>L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",{maxZoom:20,subdomains:"abcd",attribution:"© OpenStreetMap © CARTO"});
   const enWeb=location.protocol.startsWith("http");
-  const capas={calles:enWeb?carto():esri(),
+  const capas={calles:esri(),
     sat:L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,attribution:"Imágenes © Esri"})};
   const m=L.map("mapa",{tap:true,zoomSnap:0.25}).setView(CENTRO_INICIAL,15);capas.calles.addTo(m);
   let cargadas=0;for(const k in capas)capas[k].on("tileload",()=>{cargadas++;const a=document.getElementById("sinMapa");if(a)a.remove();});
-  if(enWeb){let fallos=0;capas.calles.on("tileerror",()=>{if(++fallos===4&&!cargadas){m.removeLayer(capas.calles);capas.calles=esri();
+  if(false){let fallos=0;capas.calles.on("tileerror",()=>{if(++fallos===4&&!cargadas){m.removeLayer(capas.calles);capas.calles=esri();
     capas.calles.on("tileload",()=>{cargadas++;const a=document.getElementById("sinMapa");if(a)a.remove();});capas.calles.addTo(m);}});
     capas.calles.on("tileload",()=>{fallos=-999;});}
   setTimeout(()=>{if(cargadas)return;const d=document.createElement("div");d.id="sinMapa";
