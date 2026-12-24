@@ -1199,15 +1199,13 @@ function motorOSM(){
   const enWeb=location.protocol.startsWith("http");
   const capas={calles:esri(),
     sat:L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,attribution:"Imágenes © Esri"})};
-  const m=L.map("mapa",{tap:true,zoomSnap:0.25,maxZoom:20}).setView(CENTRO_INICIAL,15);
+  const m=L.map("mapa",{zoomSnap:0.25,maxZoom:20,fadeAnimation:false,wheelPxPerZoomLevel:90}).setView(CENTRO_INICIAL,15);
   // En la página web: cuadros pre-dibujados (rápidos en celular). Abierto como archivo: dibujo vectorial.
   if(location.protocol.startsWith("http")){
     capas.zona=L.tileLayer("tiles/{z}/{x}/{y}.png",{tileSize:256,minNativeZoom:14,maxNativeZoom:18,maxZoom:20,
-      bounds:L.latLngBounds([25.6165,-100.1235],[25.6405,-100.0915]),attribution:"Calles © OpenStreetMap / Overture",className:"cuadrosZona"});
+      bounds:L.latLngBounds([25.6165,-100.1235],[25.6405,-100.0915]),updateWhenZooming:false,updateWhenIdle:true,keepBuffer:4,attribution:"Calles © OpenStreetMap / Overture",className:"cuadrosZona"});
     capas.zona.on("add",()=>m.getContainer().classList.add("fondoZona"));capas.zona.on("remove",()=>m.getContainer().classList.remove("fondoZona"));
   }else capas.zona=zonaVectorial(m);
-  {let tD=null;const d=()=>{clearTimeout(tD);tD=setTimeout(()=>{if(!m.hasLayer(capas.zona)||capas.zona instanceof L.TileLayer)despejar(m);},80);};
-   m.on("zoomend",d);m.on("layeradd",e=>{if(e.layer instanceof L.Marker&&e.layer.options.pane!=="zonaTxt")d();});}
   (typeof VIAS!=="undefined"?capas.zona:capas.calles).addTo(m);
   let cargadas=typeof VIAS!=="undefined"?1:0;for(const k of["calles","sat"])capas[k].on("tileload",()=>{cargadas++;const a=document.getElementById("sinMapa");if(a)a.remove();});
   if(false){let fallos=0;capas.calles.on("tileerror",()=>{if(++fallos===4&&!cargadas){m.removeLayer(capas.calles);capas.calles=esri();
@@ -1218,7 +1216,22 @@ function motorOSM(){
     d.innerHTML="<b>El mapa no pudo cargar.</b><br>Esta vista no tiene acceso a internet. Descarga el archivo y ábrelo en Chrome (o en el navegador del celular) con internet.";
     document.getElementById("mapa").appendChild(d);},7000);
   const g=L.layerGroup().addTo(m);const chicas=L.layerGroup();let yo=null,dibG=null,dibPts=null,dibColor=null;
-  const verChicas=()=>{if(m.getZoom()>=16.75)chicas.addTo(m);else m.removeLayer(chicas);};m.on("zoomend",verChicas);
+  // Números de territorio y manzana dibujados en SVG (no como elementos sueltos): mucho más ligero en celular
+  m.createPane("etqPane").style.zIndex=640;m.getPane("etqPane").style.pointerEvents="none";
+  const rEtq=L.svg({pane:"etqPane",padding:.5});m.addLayer(rEtq);
+  const gEtq=L.SVG.create("g");rEtq._rootGroup.appendChild(gEtq);
+  let datEtq=[],tEtq=null;const COL={disponible:"#1f8a4c",asignado:"#2d6cdf",vencido:"#c0392b"};
+  function dibEtq(){const z=m.getZoom(),verMz=z>=16.75,acc=[];let s="",sm="";
+    const libre=(x,y,w,h)=>{for(const b of acc)if(Math.abs(b[0]-x)<(b[2]+w)&&Math.abs(b[1]-y)<(b[3]+h))return false;acc.push([x,y,w,h]);return true;};
+    datEtq.filter(d=>d.t==="t").forEach(d=>{const p=m.latLngToLayerPoint(d.pos);libre(p.x,p.y,16,16);
+      s+=`<g data-i="${datEtq.indexOf(d)}" style="cursor:pointer;pointer-events:auto;opacity:${d.op}"><circle cx="${p.x}" cy="${p.y}" r="14" fill="${COL[d.est]||"#1f8a4c"}" stroke="#fff" stroke-width="3"/><text x="${p.x}" y="${p.y}" dy=".35em" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">${d.n}</text></g>`;});
+    if(verMz)datEtq.filter(d=>d.t==="m").forEach(d=>{const p=m.latLngToLayerPoint(d.pos);const w=d.txt.length>1?11:9;if(!libre(p.x,p.y,w+1,9))return;
+      sm+=`<rect x="${p.x-w}" y="${p.y-8}" width="${2*w}" height="16" rx="8" fill="${d.hecha?"#1f8a4c":"#fff"}" fill-opacity=".93" stroke="${d.hecha?"#fff":"#1d2733"}" stroke-opacity="${d.hecha?1:.35}"/><text x="${p.x}" y="${p.y}" dy=".35em" text-anchor="middle" font-size="10" font-weight="700" fill="${d.hecha?"#fff":"#1d2733"}">${d.txt}</text>`;});
+    gEtq.innerHTML=sm+s;}
+  const pedirEtq=()=>{clearTimeout(tEtq);tEtq=setTimeout(dibEtq,0);};
+  m.on("zoomend viewreset",dibEtq);
+  L.DomEvent.on(gEtq,"click",e=>{const g=e.target.closest("g[data-i]");if(!g)return;L.DomEvent.stop(e);const d=datEtq[+g.dataset.i];if(d&&d.f)d.f(d.pos);});
+  gEtq.style.fontFamily="system-ui,-apple-system,Segoe UI,Roboto,sans-serif";
   const ico=(n,est)=>L.divIcon({className:"etq "+est,html:String(n)});
   function redib(){dibG.clearLayers();
     if(dibPts.length>1)L.polygon(dibPts,{color:dibColor,weight:3,fillColor:dibColor,fillOpacity:.3,interactive:false}).addTo(dibG);
@@ -1227,14 +1240,14 @@ function motorOSM(){
       k.on("dragend",redib);k.on("click",ev=>{L.DomEvent.stop(ev);dibPts.splice(i,1);redib();});});}
   return{nombre:"osm",
     onClick(f){m.on("click",e=>f([e.latlng.lat,e.latlng.lng]));},
-    clear(){g.clearLayers();chicas.clearLayers();},
+    clear(){g.clearLayers();chicas.clearLayers();datEtq=[];pedirEtq();},
     manz(pts,color,hecha,f){const p=L.polygon(pts,{color,weight:1,opacity:.9,fillColor:color,fillOpacity:hecha?.6:.14}).addTo(g);
       p.on("click",e=>{L.DomEvent.stop(e);f([e.latlng.lat,e.latlng.lng]);});},
-    chica(pos,txt,hecha){L.marker(pos,{interactive:false,icon:L.divIcon({className:"mz"+(hecha?" hecha":""),html:txt})}).addTo(chicas);verChicas();},
+    chica(pos,txt,hecha){datEtq.push({t:"m",pos:L.latLng(pos),txt,hecha});pedirEtq();},
     line(pts,color,w,dash){L.polyline(pts,{color,weight:w,opacity:.85,dashArray:dash?"8 10":null,interactive:false}).addTo(g);},
     poly(pts,color,borr,f,sinRelleno){const p=L.polygon(pts,{color,weight:2.5,fillColor:color,fillOpacity:sinRelleno?0.02:.18,dashArray:borr?"6 6":null}).addTo(g);
       p.on("click",e=>{L.DomEvent.stop(e);f([e.latlng.lat,e.latlng.lng]);});},
-    label(pos,n,est,op,f){const k=L.marker(pos,{icon:ico(n,est),opacity:op}).addTo(g);k.on("click",e=>{L.DomEvent.stop(e);f(pos);});},
+    label(pos,n,est,op,f){datEtq.push({t:"t",pos:L.latLng(pos),n,est,op,f});pedirEtq();},
     fit(pts){if(pts.length)m.fitBounds(L.latLngBounds(pts),{padding:[25,25],animate:false});},
     view(c,z){m.setView(c,z);},zoom(){return m.getZoom();},
     tipo(v){for(const k in capas)m.removeLayer(capas[k]);(capas[v]||capas.zona).addTo(m);},
