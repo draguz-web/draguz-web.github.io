@@ -31,7 +31,7 @@ main{padding:12px;max-width:760px;margin:0 auto}
 .txtChico .calleEtq span{font-size:10px}
 .lugarEtq span{transform:translate(-8px,-50%);font:600 10.5px system-ui,sans-serif;color:#6b4a9a;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff}
 .lugarEtq b{font-size:13px;display:inline-block;margin-right:3px}
-.mz{width:20px!important;height:16px!important;margin:-8px 0 0 -10px!important;font:700 10px/14px system-ui,sans-serif;color:#1d2733;text-align:center;background:rgba(255,255,255,.92);border:1px solid rgba(29,39,51,.35);border-radius:8px;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.mz{width:20px!important;height:16px!important;margin:-8px 0 0 -10px!important;font:700 10px/14px system-ui,sans-serif;color:#1d2733;text-align:center;background:rgba(255,255,255,.92);border:1px solid rgba(29,39,51,.35);border-radius:8px;}
 .mz.hecha{color:#fff;background:#1f8a4c;border-color:#fff}
 .mzs{display:flex;flex-wrap:wrap;gap:6px}
 .mzs button{min-width:42px;padding:8px 6px;border-radius:10px;border:1px solid var(--borde);background:#fff;font-weight:700;font-size:14px}
@@ -1199,7 +1199,7 @@ function motorOSM(){
   const enWeb=location.protocol.startsWith("http");
   const capas={calles:esri(),
     sat:L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,attribution:"Imágenes © Esri"})};
-  const m=L.map("mapa",{tap:true,zoomSnap:0.25,maxZoom:20,preferCanvas:true}).setView(CENTRO_INICIAL,15);
+  const m=L.map("mapa",{tap:true,zoomSnap:0.25,maxZoom:20}).setView(CENTRO_INICIAL,15);
   // En la página web: cuadros pre-dibujados (rápidos en celular). Abierto como archivo: dibujo vectorial.
   if(location.protocol.startsWith("http")){
     capas.zona=L.tileLayer("tiles/{z}/{x}/{y}.png",{tileSize:256,minNativeZoom:14,maxNativeZoom:18,maxZoom:20,
