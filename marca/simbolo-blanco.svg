@@ -1,4 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="14 15 35 34" role="img" aria-label="Draguz">
-  <rect x="14" y="15" width="8" height="34" rx="1.5" fill="#E3262F"/>
-  <path d="M26 15h6a17 17 0 0 1 0 34h-6v-8h6a9 9 0 0 0 0-18h-6z" fill="#F4F2EE"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="5 4 39 40" role="img" aria-label="Draguz">
+  <path fill="#FFF4EA" fill-rule="evenodd" d="M17 5h8a19 19 0 0 1 0 38h-8V36l-9 3 9-9-11 2 11-8-11-2 11-8-9-1 9-6z M24 15v18h1a9 9 0 0 0 0-18z"/>
 </svg>
