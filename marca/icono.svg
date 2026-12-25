@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Draguz">
+  <defs><linearGradient id="g" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FF4D1A"/><stop offset=".6" stop-color="#FF8A1E"/><stop offset="1" stop-color="#FFB21E"/></linearGradient></defs>
+  <rect width="64" height="64" rx="15" fill="#0A0908"/>
+  <g transform="translate(5 5.6) scale(1.1)"><path fill="url(#g)" fill-rule="evenodd" d="M17 5h8a19 19 0 0 1 0 38h-8V36l-9 3 9-9-11 2 11-8-11-2 11-8-9-1 9-6z M24 15v18h1a9 9 0 0 0 0-18z"/></g>
+</svg>

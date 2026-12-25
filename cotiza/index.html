@@ -3,31 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Cuéntame de tu página</title>
+<title>Cotiza tu página · Draguz</title>
+<meta name="theme-color" content="#0A0908">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../marca/icono-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
 <style>
 /* Layout: asistente por pasos a la izquierda, vista previa del sitio en vivo a la derecha (arriba en celular) */
-:root{
-  --bg:#eef1f5; --surface:#ffffff; --fg:#0e141b; --muted:#5a6876; --line:#d5dde5;
-  --accent:#1f5eff; --accent-ink:#ffffff; --accent-soft:#e3ebff; --mint:#19b394; --err:#c4271d;
-  --pv-bg:#f8fafc; --pv-block:#e6ebf1; --pv-strong:#c9d3de;
-  --display:"Sora",system-ui,sans-serif; --body:Inter,system-ui,-apple-system,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+:root{color-scheme:dark;
+  --bg:#0A0908; --surface:#18120F; --fg:#FFF4EA; --muted:#A8968A; --line:#2E231D;
+  --accent:#FF6A1E; --accent-ink:#160800; --accent-soft:#2A160C; --mint:#19b394; --err:#c4271d;
+  --pv-bg:#120D0A; --pv-block:#211915; --pv-strong:#3A2C24;
+  --display:Unbounded,system-ui,sans-serif; --body:Inter,system-ui,-apple-system,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#0b1016; --surface:#131b24; --fg:#e8eef4; --muted:#8fa0b0; --line:#243241;
-  --accent:#6f95ff; --accent-ink:#0b1016; --accent-soft:#18264a; --mint:#3fd3b1; --err:#ff8a80;
-  --pv-bg:#0f161e; --pv-block:#1c2733; --pv-strong:#2b3a4a; color-scheme:dark}}
+  --bg:#0A0908; --surface:#18120F; --fg:#FFF4EA; --muted:#A8968A; --line:#2E231D;
+  --accent:#FF6A1E; --accent-ink:#160800; --accent-soft:#2A160C; --mint:#3fd3b1; --err:#ff8a80;
+  --pv-bg:#120D0A; --pv-block:#211915; --pv-strong:#3A2C24; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#0b1016; --surface:#131b24; --fg:#e8eef4; --muted:#8fa0b0; --line:#243241;
-  --accent:#6f95ff; --accent-ink:#0b1016; --accent-soft:#18264a; --mint:#3fd3b1; --err:#ff8a80;
-  --pv-bg:#0f161e; --pv-block:#1c2733; --pv-strong:#2b3a4a; color-scheme:dark}
+  --bg:#0A0908; --surface:#18120F; --fg:#FFF4EA; --muted:#A8968A; --line:#2E231D;
+  --accent:#FF6A1E; --accent-ink:#160800; --accent-soft:#2A160C; --mint:#3fd3b1; --err:#ff8a80;
+  --pv-bg:#120D0A; --pv-block:#211915; --pv-strong:#3A2C24; color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5}
 .page{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 48px;display:grid;gap:24px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .brand{font-family:var(--mono);font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px}
 .brand i{width:8px;height:8px;border-radius:50%;background:var(--mint);display:inline-block}
+.home{display:inline-flex;align-items:center;gap:9px;text-decoration:none;color:var(--fg);font-family:var(--display);font-weight:800;font-size:18px;letter-spacing:.01em;line-height:1}
+.home svg{width:28px;height:28px}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:28px;align-items:start}
 @media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.preview-col{order:-1}}
 h1{font-family:var(--display);font-weight:800;font-size:clamp(28px,5vw,42px);line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
@@ -114,7 +119,8 @@ pre{white-space:pre-wrap;font:13px/1.5 var(--mono);background:var(--bg);border:1
 
 <div class="page">
   <div class="top">
-    <div class="brand"><i></i>Diseño web para negocios</div>
+    <a class="home" href="../" aria-label="Draguz, inicio"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="gmk" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FF4D1A"/><stop offset=".6" stop-color="#FF8A1E"/><stop offset="1" stop-color="#FFB21E"/></linearGradient></defs><path fill="url(#gmk)" fill-rule="evenodd" d="M17 5h8a19 19 0 0 1 0 38h-8V36l-9 3 9-9-11 2 11-8-11-2 11-8-9-1 9-6z M24 15v18h1a9 9 0 0 0 0-18z"/></svg>DRAGUZ</a>
+    <div class="brand"><i></i>Páginas web y software a la medida</div>
   </div>
 
   <div class="grid">
@@ -256,7 +262,7 @@ pre{white-space:pre-wrap;font:13px/1.5 var(--mono);background:var(--bg);border:1
 
 <script>
 // Número de WhatsApp que recibe las respuestas (52 + 10 dígitos). Vacío = solo copiar.
-const WHATSAPP="";
+const WHATSAPP="528123412206";
 const $=id=>document.getElementById(id);
 const cards=[...document.querySelectorAll(".card")];
 const TOTAL=5;let paso=1;
