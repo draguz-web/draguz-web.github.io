@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Draguz · Páginas web y software a la medida</title>
-<meta name="description" content="Páginas web que te traen clientes y sistemas que te ahorran horas: punto de venta, CRM, control de asistencia y apps hechas para cómo trabaja tu negocio.">
+<meta name="description" content="Páginas web que te traen clientes y sistemas que te ahorran horas: punto de venta, control de asistencia y apps hechas para cómo trabaja tu negocio.">
 <meta name="theme-color" content="#0A0908">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="marca/icono-180.png">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://draguz.com/">
 <meta property="og:title" content="Draguz · Páginas web y software a la medida">
-<meta property="og:description" content="Software a la medida de tu negocio. Páginas, punto de venta, CRM, checador y apps a la medida.">
+<meta property="og:description" content="Software a la medida de tu negocio. Páginas, punto de venta, checador y apps a la medida.">
 <meta property="og:image" content="https://draguz.com/marca/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -117,13 +117,15 @@ a.work:hover{border-color:var(--fuego);transform:translateY(-2px)}
 .work h3{font-size:19px}
 .work p{margin:0;color:var(--gris);font-size:14.5px}
 .work .go{font-weight:700;font-size:14px;color:var(--fuego);display:flex;gap:6px;align-items:center;margin-top:4px}
+.work.next{justify-content:center;border-style:dashed;border-color:#4A372C;background:radial-gradient(80% 60% at 100% 0%,rgba(255,77,26,.18),transparent 70%),var(--carbon)}
+.work.next .txt{border-top:0;padding:30px}
+.work.next h3{font-size:24px}
 .work .go.muted{color:var(--gris2);font-weight:600}
 
 /* software */
 .dark{background:var(--noche2);border-block:1px solid var(--linea)}
-.soft{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--linea);border:1px solid var(--linea);border-radius:20px;overflow:hidden}
-@media (max-width:980px){.soft{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:560px){.soft{grid-template-columns:1fr}}
+.soft{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--linea);border:1px solid var(--linea);border-radius:20px;overflow:hidden}
+@media (max-width:860px){.soft{grid-template-columns:1fr}}
 .soft div{background:var(--carbon);padding:26px;display:grid;gap:10px;align-content:start}
 .soft svg{width:28px;height:28px;stroke:var(--fuego);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .soft b{font-family:var(--display);font-size:17px;font-weight:700}
@@ -208,7 +210,7 @@ footer .logo{font-size:17px;color:var(--hueso)}footer .logo svg{height:26px;widt
   <div>
     <span class="tag">Páginas web · Sistemas · Apps</span>
     <h1>Software <span class="fx">a la medida</span> de tu negocio</h1>
-    <p class="lead">Páginas que te traen clientes y sistemas que trabajan duro para que tú no: punto de venta, CRM, checador y apps hechas para cómo trabajas tú.</p>
+    <p class="lead">Páginas que te traen clientes y sistemas que trabajan duro para que tú no: punto de venta, checador y apps hechas para cómo trabajas tú.</p>
     <div class="ctas">
       <a class="btn" href="cotiza/">Cotiza tu página <svg aria-hidden="true"><use href="#arr"/></svg></a>
       <a class="btn ghost" href="#software">Necesito un sistema</a>
@@ -221,7 +223,7 @@ footer .logo{font-size:17px;color:var(--hueso)}footer .logo svg{height:26px;widt
   </div>
   <div class="stack" aria-hidden="true">
     <div class="win w1"><div class="bar"><i></i><i></i><i></i><span>cfaip · página web</span></div><img src="img/cfaip.jpg" alt=""></div>
-    <div class="win w2"><div class="bar"><i></i><i></i><i></i><span>crm de ventas · tablero</span></div><img src="img/crm.jpg" alt=""></div>
+    <div class="win w2"><div class="bar"><i></i><i></i><i></i><span>control de asistencia</span></div><img src="img/checador.jpg" alt=""></div>
     <div class="win w3"><div class="bar"><i></i><i></i><i></i><span>catálogo de casas</span></div><img src="img/casas.jpg" alt=""></div>
   </div>
 </div></section>
@@ -238,7 +240,7 @@ footer .logo{font-size:17px;color:var(--hueso)}footer .logo svg{height:26px;widt
     <span class="num">02 · SOFTWARE A LA MEDIDA</span>
     <h3>Que tu negocio trabaje solo</h3>
     <p>Si haces algo a mano, en libreta o en mil archivos de Excel, se puede volver un sistema.</p>
-    <ul><li>Punto de venta e inventario</li><li>CRM para dar seguimiento a clientes</li><li>Control de asistencia con checador</li><li>Apps de escritorio y web para tu operación</li></ul>
+    <ul><li>Punto de venta e inventario</li><li>Automatizar documentos y reportes</li><li>Control de asistencia con checador</li><li>Apps de escritorio y web para tu operación</li></ul>
     <a class="go" href="#software">Ver sistemas <svg aria-hidden="true"><use href="#arr"/></svg></a>
   </div>
 </div></div>
@@ -263,13 +265,12 @@ footer .logo{font-size:17px;color:var(--hueso)}footer .logo svg{height:26px;widt
       <div class="txt"><span class="tp"><b>Web</b>Invitaciones digitales</span><h3>Tu Fecha</h3><p>Invitaciones para bodas y XV años que se abren como un sobre, con confirmaciones automáticas.</p><span class="go">Ver página <svg width="16" height="16" aria-hidden="true"><use href="#arr"/></svg></span></div>
     </a>
     <div class="work">
-      <div class="shot"><img src="img/crm.jpg" alt="CRM de ventas con tablero de clientes por etapa" loading="lazy"></div>
-      <div class="txt"><span class="tp"><b class="sw">Software</b>Ventas</span><h3>CRM de ventas</h3><p>Tablero de clientes por etapa, recordatorios de seguimiento, plantillas de WhatsApp y equipo de vendedores.</p><span class="go muted">Te lo enseño en una llamada</span></div>
-    </div>
-    <div class="work">
       <div class="shot"><img src="img/checador.jpg" alt="Programa de control de asistencia conectado a un checador" loading="lazy"></div>
       <div class="txt"><span class="tp"><b class="sw">Software</b>Recursos humanos</span><h3>Control de asistencia</h3><p>Se conecta al checador de huella, guarda cada entrada y salida, y saca el reporte de jornada listo para nómina.</p><span class="go muted">Te lo enseño en una llamada</span></div>
     </div>
+    <a class="work next" href="cotiza/">
+      <div class="txt"><span class="tp"><b class="sw">Tu proyecto</b>Lo que sigue</span><h3>¿El siguiente es el tuyo?</h3><p>Una página, un sistema o una idea que te quite trabajo. Cuéntame qué necesitas y te digo cómo lo haría.</p><span class="go">Cotiza tu proyecto <svg width="16" height="16" aria-hidden="true"><use href="#arr"/></svg></span></div>
+    </a>
   </div>
 </div></section>
 
@@ -277,7 +278,6 @@ footer .logo{font-size:17px;color:var(--hueso)}footer .logo svg{height:26px;widt
   <div class="head"><span class="tag">Software a la medida</span><h2>Sistemas para el día a día de tu negocio</h2><p class="lead">Algunos ya están listos para usar y se ajustan a tu negocio. Si lo que necesitas no existe, lo hago desde cero.</p></div>
   <div class="soft">
     <div><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="12" rx="2"/><path d="M7 21h10M9 15l-1 6M15 15l1 6"/></svg><b>Punto de venta</b><span>Cobra con lector de códigos, lleva inventario, clientes con crédito y corte de caja. Funciona sin internet.</span><small>Listo para usar</small></div>
-    <div><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h4v14H3zM10 5h4v9h-4zM17 5h4v6h-4z"/></svg><b>CRM de ventas</b><span>Que ningún cliente se te olvide: etapas, seguimientos, agenda y mensajes desde un solo lugar.</span><small>Listo para usar</small></div>
     <div><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b>Control de asistencia</b><span>Checador de huella conectado a tu computadora, con retardos, horas extra y reporte de jornada.</span><small>Listo para usar</small></div>
     <div><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg><b>A la medida</b><span>Automatizar documentos, conectar con Excel, apps de escritorio o paneles web. Lo que tu operación pida.</span><small>Desde cero</small></div>
   </div>
@@ -331,8 +331,8 @@ footer .logo{font-size:17px;color:var(--hueso)}footer .logo svg{height:26px;widt
   <div class="head"><span class="tag">Preguntas</span><h2>Lo que más me preguntan</h2></div>
   <div class="faq">
     <details><summary>¿Cuánto tarda una página?</summary><p>Una sencilla, de 3 a 5 días. Una completa, de 1 a 2 semanas. Un catálogo o tienda, de 2 a 3 semanas. Depende también de qué tan rápido me pases tus fotos y textos.</p></details>
-    <details><summary>¿Cuánto cuesta un sistema a la medida?</summary><p>Depende de qué tiene que hacer. Los sistemas que ya tengo listos (punto de venta, CRM, asistencia) se ajustan a tu negocio y cuestan mucho menos que hacer uno desde cero. Cuéntame qué necesitas y te doy un precio cerrado antes de empezar.</p></details>
-    <details><summary>¿Funciona sin internet?</summary><p>El punto de venta y el control de asistencia sí: trabajan en tu computadora y guardan todo ahí. Lo que necesita estar en línea, como el CRM con varios vendedores, usa internet.</p></details>
+    <details><summary>¿Cuánto cuesta un sistema a la medida?</summary><p>Depende de qué tiene que hacer. Los sistemas que ya tengo listos (punto de venta y control de asistencia) se ajustan a tu negocio y cuestan mucho menos que hacer uno desde cero. Cuéntame qué necesitas y te doy un precio cerrado antes de empezar.</p></details>
+    <details><summary>¿Funciona sin internet?</summary><p>El punto de venta y el control de asistencia sí: trabajan en tu computadora y guardan todo ahí. Si necesitas ver tu información desde varios lugares, se puede conectar a internet.</p></details>
     <details><summary>¿Qué es el dominio y cuánto cuesta?</summary><p>Es la dirección de tu página, como tunegocio.com. Se paga cada año al proveedor y el precio cambia según la terminación (.com, .com.mx). Te digo el precio real antes de comprarlo y queda a tu nombre.</p></details>
     <details><summary>¿Cómo se paga?</summary><p>50% de anticipo para empezar y 50% cuando está listo y te gustó. Puede ser por transferencia o en efectivo.</p></details>
     <details><summary>¿Y si después quiero cambiar algo?</summary><p>Puedes contratar mantenimiento mensual y yo hago los cambios, o pedirme cambios sueltos cuando los necesites.</p></details>
