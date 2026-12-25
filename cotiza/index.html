@@ -3,24 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Cuéntame de tu página</title>
+<title>Cotiza tu página · Draguz</title>
+<meta name="theme-color" content="#0D0F13">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../marca/icono-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
 <style>
 /* Layout: asistente por pasos a la izquierda, vista previa del sitio en vivo a la derecha (arriba en celular) */
 :root{
-  --bg:#eef1f5; --surface:#ffffff; --fg:#0e141b; --muted:#5a6876; --line:#d5dde5;
-  --accent:#1f5eff; --accent-ink:#ffffff; --accent-soft:#e3ebff; --mint:#19b394; --err:#c4271d;
+  --bg:#F4F2EE; --surface:#ffffff; --fg:#0D0F13; --muted:#5E6672; --line:#DEDAD2;
+  --accent:#E3262F; --accent-ink:#ffffff; --accent-soft:#FBE3E4; --mint:#19b394; --err:#c4271d;
   --pv-bg:#f8fafc; --pv-block:#e6ebf1; --pv-strong:#c9d3de;
-  --display:"Sora",system-ui,sans-serif; --body:Inter,system-ui,-apple-system,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+  --display:"Bricolage Grotesque",system-ui,sans-serif; --body:Inter,system-ui,-apple-system,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#0b1016; --surface:#131b24; --fg:#e8eef4; --muted:#8fa0b0; --line:#243241;
-  --accent:#6f95ff; --accent-ink:#0b1016; --accent-soft:#18264a; --mint:#3fd3b1; --err:#ff8a80;
+  --bg:#0D0F13; --surface:#171A21; --fg:#F4F2EE; --muted:#A9B0BB; --line:#2A2F39;
+  --accent:#FF4A52; --accent-ink:#ffffff; --accent-soft:#3A1517; --mint:#3fd3b1; --err:#ff8a80;
   --pv-bg:#0f161e; --pv-block:#1c2733; --pv-strong:#2b3a4a; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#0b1016; --surface:#131b24; --fg:#e8eef4; --muted:#8fa0b0; --line:#243241;
-  --accent:#6f95ff; --accent-ink:#0b1016; --accent-soft:#18264a; --mint:#3fd3b1; --err:#ff8a80;
+  --bg:#0D0F13; --surface:#171A21; --fg:#F4F2EE; --muted:#A9B0BB; --line:#2A2F39;
+  --accent:#FF4A52; --accent-ink:#ffffff; --accent-soft:#3A1517; --mint:#3fd3b1; --err:#ff8a80;
   --pv-bg:#0f161e; --pv-block:#1c2733; --pv-strong:#2b3a4a; color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5}
@@ -28,6 +31,8 @@ body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .brand{font-family:var(--mono);font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px}
 .brand i{width:8px;height:8px;border-radius:50%;background:var(--mint);display:inline-block}
+.home{display:inline-flex;align-items:center;gap:9px;text-decoration:none;color:var(--fg);font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:-.045em;line-height:1}
+.home svg{width:23px;height:22px}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:28px;align-items:start}
 @media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.preview-col{order:-1}}
 h1{font-family:var(--display);font-weight:800;font-size:clamp(28px,5vw,42px);line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
@@ -114,7 +119,8 @@ pre{white-space:pre-wrap;font:13px/1.5 var(--mono);background:var(--bg);border:1
 
 <div class="page">
   <div class="top">
-    <div class="brand"><i></i>Diseño web para negocios</div>
+    <a class="home" href="../" aria-label="Draguz, inicio"><svg viewBox="14 15 35 34" aria-hidden="true"><rect fill="#E3262F" x="14" y="15" width="8" height="34" rx="1.5"/><path fill="currentColor" d="M26 15h6a17 17 0 0 1 0 34h-6v-8h6a9 9 0 0 0 0-18h-6z"/></svg>draguz</a>
+    <div class="brand"><i></i>Páginas web y software a la medida</div>
   </div>
 
   <div class="grid">
