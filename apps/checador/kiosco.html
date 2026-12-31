@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Checa · Pantalla de entrada</title>
+  <meta name="theme-color" content="#0B1430">
+  <link rel="icon" href="iconos/icono.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="estilos.css">
+  <style>
+    body { background: radial-gradient(1200px 800px at 20% 0%, #1E3A8A 0%, #0B1430 60%); color: #fff; overflow: hidden; }
+    .k { height: 100vh; height: 100dvh; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6vw; padding: 5vh 6vw; }
+    .k-izq h2 { font-size: clamp(16px, 2vw, 22px); text-transform: uppercase; letter-spacing: .12em; opacity: .7; margin: 0 0 1vh; font-weight: 700; }
+    .k-izq h1 { font-size: clamp(30px, 4.6vw, 64px); margin: 0; line-height: 1.05; letter-spacing: -.02em; }
+    .k-reloj { font-size: clamp(64px, 11vw, 170px); font-weight: 200; font-variant-numeric: tabular-nums; letter-spacing: -.03em; line-height: 1; margin: 4vh 0 1vh; }
+    .k-fecha { font-size: clamp(18px, 2.2vw, 30px); opacity: .8; }
+    .k-pasos { margin-top: 5vh; display: flex; flex-direction: column; gap: 1.6vh; font-size: clamp(15px, 1.7vw, 22px); }
+    .k-pasos div { display: flex; align-items: center; gap: 14px; opacity: .92; }
+    .k-pasos b { width: 1.9em; height: 1.9em; border-radius: 50%; background: rgba(255,255,255,.14); display: grid; place-items: center; flex: none; }
+    .k-qr { background: #fff; border-radius: 32px; padding: clamp(16px, 2.4vw, 30px); box-shadow: 0 30px 80px rgba(0,0,0,.45); text-align: center; color: #0F172A; }
+    .k-qr #qr { width: min(42vw, 72vh); height: min(42vw, 72vh); }
+    .k-qr #qr svg { width: 100%; height: 100%; display: block; }
+    .k-barra { height: 6px; border-radius: 6px; background: #E2E8F0; margin-top: 14px; overflow: hidden; }
+    .k-barra i { display: block; height: 100%; background: var(--azul); width: 100%; transform-origin: left; }
+    .k-qr small { display: block; margin-top: 10px; color: #64748B; font-size: clamp(12px, 1.2vw, 16px); }
+    .k-esquina { position: fixed; right: 16px; bottom: 12px; display: flex; gap: 10px; align-items: center; font-size: 13px; opacity: .55; }
+    .k-esquina button { background: rgba(255,255,255,.12); color: #fff; padding: 7px 12px; border-radius: 10px; font-size: 13px; }
+    .k-marca { display: flex; align-items: center; gap: 10px; position: fixed; left: 6vw; bottom: 3vh; opacity: .7; font-weight: 700; }
+    .k-marca img { width: 28px; height: 28px; border-radius: 8px; }
+    .k-error { position: fixed; inset: 0; display: grid; place-items: center; text-align: center; padding: 30px; background: #0B1430; }
+    .k-error .tarjeta { color: var(--texto); max-width: 460px; }
+    @media (orientation: portrait) {
+      .k { grid-template-columns: 1fr; text-align: center; align-content: center; gap: 4vh; }
+      .k-pasos { display: none; }
+      .k-qr { justify-self: center; }
+      .k-qr #qr { width: min(78vw, 52vh); height: min(78vw, 52vh); }
+      .k-reloj { margin: 2vh 0 0; }
+      .k-marca { left: 50%; transform: translateX(-50%); }
+    }
+  </style>
+</head>
+<body>
+  <div class="k" id="k">
+    <div class="k-izq">
+      <h2 id="k-lugar">Entrada</h2>
+      <h1 id="k-empresa">Checa</h1>
+      <div class="k-reloj" id="k-reloj">--:--</div>
+      <div class="k-fecha" id="k-fecha"></div>
+      <div class="k-pasos">
+        <div><b>1</b>Abre la app Checa en tu celular</div>
+        <div><b>2</b>Toca "Registrar entrada" o "salida"</div>
+        <div><b>3</b>Escanea este código y tómate la selfie</div>
+      </div>
+    </div>
+    <div class="k-qr">
+      <div id="qr"></div>
+      <div class="k-barra"><i id="k-barra"></i></div>
+      <small id="k-pie">El código cambia cada 20 segundos</small>
+    </div>
+  </div>
+  <div class="k-marca"><img src="iconos/icono.svg" alt="">Checa</div>
+  <div class="k-esquina"><span id="k-estado"></span><button id="b-full">Pantalla completa</button></div>
+  <div class="k-error" id="k-error" hidden><div class="tarjeta">
+    <h2 style="margin-top:0">Falta configurar esta pantalla</h2>
+    <p class="suave">Ábrela desde el enlace que aparece en el panel del encargado, en <b>Tabletas</b>. Ese enlace es único para esta entrada.</p>
+  </div></div>
+
+  <script src="config.js"></script>
+  <script src="comun.js"></script>
+  <script src="vendor/qrcode.js"></script>
+  <script src="kiosco.js"></script>
+</body>
+</html>
