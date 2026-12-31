@@ -1,7 +1,7 @@
 // Checa · código compartido por la app del empleado, la tablet de la entrada y el panel.
 'use strict';
 
-const CHECA_VERSION = '1.2.0';
+const CHECA_VERSION = '1.3.0';
 const CFG = window.CHECA_CONFIG || {};
 const MODO_DEMO = !(CFG.url && CFG.anonKey);
 
@@ -132,28 +132,39 @@ const Demo = {
       case 'entrar': {
         const { e } = await Demo.validar(d, p);
         const ult = d.checadas.filter((c) => c.empleado_id === e.id).sort((a, b) => b.ocurrido_en.localeCompare(a.ocurrido_en))[0];
-        return { empresa: d.empresa, empleado: e.nombre, numero: e.numero_checador, puesto: e.puesto, hora_entrada: e.hora_entrada, pedir_selfie: d.pedir_selfie !== false, ultima: ult ? { tipo: ult.tipo, ocurrido_en: ult.ocurrido_en } : null };
+        return { empresa: d.empresa, empleado: e.nombre, numero: e.numero_checador, puesto: e.puesto, hora_entrada: e.hora_entrada, pedir_selfie: d.pedir_selfie !== false, modo: e.modo_checada || 'qr', ultima: ult ? { tipo: ult.tipo, ocurrido_en: ult.ocurrido_en } : null };
       }
       case 'checar': {
         const { c, e } = await Demo.validar(d, p);
-        const q = leerQr(p.qr);
-        if (!q) throw new Error('Ese código no es de la entrada');
-        const k = d.kioscos.find((x) => x.id === q.dispositivo && x.activo);
-        if (!k || q.dispositivo !== DEMO_KIOSCO.id) throw new Error('Este QR no es de tu empresa');
-        if (await firmaQr(DEMO_KIOSCO.secreto, q.dispositivo, q.ventana) !== q.firma) throw new Error('QR no válido');
-        const actual = ventanaQr();
-        if (q.ventana > actual + 1 || q.ventana <= actual - QR_VENTANAS_ACEPTADAS) throw new Error('El QR ya cambió. Escanéalo otra vez en la pantalla.');
-        if (!p.foto && d.pedir_selfie !== false) throw new Error('Falta la selfie');
+        const remoto = (e.modo_checada || 'qr') !== 'qr' && !p.qr;
         const conGps = Number.isFinite(p.lat) && Number.isFinite(p.lng);
-        const dist = conGps && k.lat != null ? Math.round(distanciaM(p.lat, p.lng, k.lat, k.lng)) : null;
-        const fuera = dist != null && dist - Math.min(p.precision || 0, 200) > k.radio_m;
+        let k = { id: 'remoto', nombre: e.modo_checada === 'casa' ? 'Home office' : 'En ruta' }, dist = null, fuera = false;
+        if (remoto) {
+          if (!p.foto) throw new Error('Falta la selfie');
+          if (!conGps) throw new Error('Activa la ubicación de tu celular para checar desde fuera.');
+          if (e.modo_checada === 'casa') {
+            if (e.casa_lat == null) { e.casa_lat = p.lat; e.casa_lng = p.lng; dist = 0; }
+            else { dist = Math.round(distanciaM(p.lat, p.lng, e.casa_lat, e.casa_lng)); fuera = dist - Math.min(p.precision || 0, 200) > 200; }
+          }
+        } else {
+          const q = leerQr(p.qr);
+          if (!q) throw new Error('Ese código no es de la entrada');
+          k = d.kioscos.find((x) => x.id === q.dispositivo && x.activo);
+          if (!k || q.dispositivo !== DEMO_KIOSCO.id) throw new Error('Este QR no es de tu empresa');
+          if (await firmaQr(DEMO_KIOSCO.secreto, q.dispositivo, q.ventana) !== q.firma) throw new Error('QR no válido');
+          const actual = ventanaQr();
+          if (q.ventana > actual + 1 || q.ventana <= actual - QR_VENTANAS_ACEPTADAS) throw new Error('El QR ya cambió. Escanéalo otra vez en la pantalla.');
+          if (!p.foto && d.pedir_selfie !== false) throw new Error('Falta la selfie');
+          dist = conGps && k.lat != null ? Math.round(distanciaM(p.lat, p.lng, k.lat, k.lng)) : null;
+          fuera = dist != null && dist - Math.min(p.precision || 0, 200) > k.radio_m;
+        }
         const ahora = new Date();
         const previa = d.checadas.filter((x) => x.empleado_id === e.id && ahora - new Date(x.ocurrido_en) < 16 * 3600e3)
           .sort((a, b) => b.ocurrido_en.localeCompare(a.ocurrido_en))[0];
         const tipo = [0, 1, 2, 3].includes(p.estado) ? ['entrada', 'salida', 'inicio_descanso', 'fin_descanso'][p.estado] : (previa && esEntrada(previa.tipo) ? 'salida' : 'entrada');
-        d.checadas.push({ id: uuid(), empleado_id: e.id, numero_checador: e.numero_checador, tipo, ocurrido_en: ahora.toISOString(), origen: 'celular', metodo: 'qr', dispositivo_id: k.id, foto: p.foto_chica || null, crudo: { lat: conGps ? p.lat : null, lng: conGps ? p.lng : null, precision: p.precision ?? null, distancia_m: dist, fuera_de_zona: fuera, sin_gps: !conGps, revisar: !conGps || fuera, celular: c.id } });
+        d.checadas.push({ id: uuid(), empleado_id: e.id, numero_checador: e.numero_checador, tipo, ocurrido_en: ahora.toISOString(), origen: 'celular', metodo: 'qr', dispositivo_id: k.id, foto: p.foto_chica || null, crudo: { lat: conGps ? p.lat : null, lng: conGps ? p.lng : null, precision: p.precision ?? null, distancia_m: dist, fuera_de_zona: fuera, sin_gps: !conGps, revisar: !conGps || fuera, celular: c.id, modo: remoto ? e.modo_checada : 'qr' } });
         Demo.guardar(d);
-        return { tipo, hora: hora(ahora), empleado: e.nombre, nueva: true, distancia_m: dist, fuera_de_zona: fuera, sin_gps: !conGps, lugar: k.nombre };
+        return { tipo, hora: hora(ahora), empleado: e.nombre, nueva: true, distancia_m: dist, fuera_de_zona: fuera, sin_gps: !conGps, lugar: k.nombre, modo: remoto ? e.modo_checada : 'qr' };
       }
       case 'historial': {
         const { e } = await Demo.validar(d, p);

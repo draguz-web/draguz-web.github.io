@@ -1,6 +1,6 @@
 // Service worker de Checa. Sube VERSION en cada cambio: los celulares la detectan
 // solos (al abrir la app o cada 30 min), bajan los archivos nuevos y se recargan.
-const VERSION = 'checa-1.2.0';
+const VERSION = 'checa-1.3.0';
 const ARCHIVOS = [
   './', 'index.html', 'app.js', 'kiosco.html', 'kiosco.js', 'panel.html', 'panel.js',
   'comun.js', 'config.js', 'estilos.css', 'manifest.webmanifest',

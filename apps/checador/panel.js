@@ -9,7 +9,7 @@ let sb = null;
 // ---------------------------------------------------------------------
 const Nube = {
   async empleados() {
-    const { data, error } = await sb.from('empleados').select('id, nombre, numero_checador, puesto, hora_entrada, tolerancia_min, activo')
+    const { data, error } = await sb.from('empleados').select('id, nombre, numero_checador, puesto, hora_entrada, tolerancia_min, activo, modo_checada, casa_lat, casa_lng')
       .eq('empresa_id', empresaId).eq('activo', true).order('nombre');
     if (error) throw error; return data;
   },
@@ -19,7 +19,8 @@ const Nube = {
     return data || [];
   },
   async guardarEmpleado(e) {
-    const fila = { nombre: e.nombre, numero_checador: e.numero_checador, puesto: e.puesto || null, hora_entrada: e.hora_entrada || null, tolerancia_min: e.tolerancia_min ?? 10 };
+    const fila = { nombre: e.nombre, numero_checador: e.numero_checador, puesto: e.puesto || null, hora_entrada: e.hora_entrada || null, tolerancia_min: e.tolerancia_min ?? 10, modo_checada: e.modo_checada || 'qr' };
+    if (e.borrar_casa) { fila.casa_lat = null; fila.casa_lng = null; }
     const q = e.id ? sb.from('empleados').update(fila).eq('id', e.id) : sb.from('empleados').insert({ ...fila, empresa_id: empresaId });
     const { error } = await q;
     if (error) throw new Error(/duplicate|unique/i.test(error.message) ? 'Ya hay un empleado con ese número' : error.message);
@@ -29,7 +30,7 @@ const Nube = {
   async bajaCelular(id) { const { error } = await sb.from('celulares').update({ activo: false }).eq('id', id); if (error) throw error; },
   async kioscos() {
     const { data } = await sb.from('dispositivos').select('id, nombre, lat, lng, radio_m, ultimo_contacto')
-      .eq('empresa_id', empresaId).eq('tipo', 'kiosco').eq('activo', true).order('creado_en');
+      .eq('empresa_id', empresaId).eq('tipo', 'kiosco').eq('activo', true).or('modelo.is.null,modelo.neq.remoto').order('creado_en');
     return data || [];
   },
   async crearKiosco(k) {
@@ -66,6 +67,7 @@ const DemoDatos = {
   async guardarEmpleado(e) {
     const d = this._d();
     if (d.empleados.some((x) => x.numero_checador === e.numero_checador && x.id !== e.id && x.activo !== false)) throw new Error('Ya hay un empleado con ese número');
+    if (e.borrar_casa) { e.casa_lat = null; e.casa_lng = null; } delete e.borrar_casa;
     if (e.id) Object.assign(d.empleados.find((x) => x.id === e.id), e);
     else d.empleados.push({ ...e, id: uuid(), activo: true });
     Demo.guardar(d);
@@ -229,7 +231,9 @@ async function vistaHoy() {
     const e = emps.find((x) => x.id === c.empleado_id);
     const f = fotos[c.foto_path], reg = fotos[celDe[c.empleado_id]?.foto_path];
     const cr = c.crudo || {};
-    const lugar = c.origen === 'celular'
+    const lugar = c.origen === 'celular' && cr.modo === 'ruta' ? '<span class="pildora">En ruta</span>'
+      : c.origen === 'celular' && cr.modo === 'casa' ? (cr.fuera_de_zona ? `<span class="pildora rojo">A ${cr.distancia_m} m de su casa</span>` : '<span class="pildora verde">Home office</span>')
+      : c.origen === 'celular'
       ? (cr.sin_gps ? '<span class="pildora ambar">Sin ubicación</span>'
         : cr.fuera_de_zona ? `<span class="pildora rojo">A ${cr.distancia_m} m</span>`
         : cr.distancia_m != null ? `<span class="pildora verde">A ${cr.distancia_m} m</span>` : '<span class="pildora gris">Tableta sin ubicación</span>')
@@ -238,7 +242,7 @@ async function vistaHoy() {
     return `<tr>
       <td><div class="persona">${f ? `<img class="avatar" src="${esc(f)}" data-foto="${esc(f)}" data-t="${esc(e?.nombre || c.numero_checador)} · ${hora(c.ocurrido_en)}" alt="">` : '<span class="avatar">—</span>'}
         ${reg ? `<img class="avatar oculto-movil" src="${esc(reg)}" data-foto="${esc(reg)}" data-t="Foto de registro" alt="" style="opacity:.75">` : ''}
-        <div><b>${esc(e?.nombre || 'No. ' + c.numero_checador)}</b><small>${c.origen === 'celular' ? 'Celular · QR' : 'Checador K30'}${kioDe[c.dispositivo_id] ? ' · ' + esc(kioDe[c.dispositivo_id]) : ''}</small></div></div></td>
+        <div><b>${esc(e?.nombre || 'No. ' + c.numero_checador)}</b><small>${c.origen === 'celular' ? (cr.modo === 'casa' ? 'Celular · home office' : cr.modo === 'ruta' ? 'Celular · en ruta' : 'Celular · QR') : 'Checador K30'}${kioDe[c.dispositivo_id] ? ' · ' + esc(kioDe[c.dispositivo_id]) : ''}</small></div></div></td>
       <td><span class="pildora ${c.tipo.includes('descanso') ? 'morado' : esEntrada(c.tipo) ? 'verde' : ''}">${esc(NOMBRE_TIPO[c.tipo] || c.tipo)}</span></td>
       <td><b>${hora(c.ocurrido_en)}</b></td>
       <td>${lugar}${mapa}</td></tr>`;
@@ -272,7 +276,7 @@ async function vistaEmpleados() {
     <div class="tabla">${emps.length ? `<table><thead><tr><th>Empleado</th><th class="oculto-movil">Horario</th><th>Celular</th><th></th></tr></thead><tbody>${emps.map((e) => {
       const c = celDe[e.id], f = c && fotos[c.foto_path];
       return `<tr>
-        <td><div class="persona">${f ? `<img class="avatar" src="${esc(f)}" alt="">` : `<span class="avatar">${esc(iniciales(e.nombre))}</span>`}<div><b>${esc(e.nombre)}</b><small>#${esc(e.numero_checador)}${e.puesto ? ' · ' + esc(e.puesto) : ''}</small></div></div></td>
+        <td><div class="persona">${f ? `<img class="avatar" src="${esc(f)}" alt="">` : `<span class="avatar">${esc(iniciales(e.nombre))}</span>`}<div><b>${esc(e.nombre)}</b><small>#${esc(e.numero_checador)}${e.puesto ? ' · ' + esc(e.puesto) : ''}${e.modo_checada === 'casa' ? ' · <b style="color:#16A34A">Home office</b>' : e.modo_checada === 'ruta' ? ' · <b style="color:#2563EB">En ruta</b>' : ''}</small></div></div></td>
         <td class="oculto-movil">${e.hora_entrada ? `Entra ${esc(String(e.hora_entrada).slice(0, 5))} <span class="suave">(±${e.tolerancia_min ?? 10} min)</span>` : '<span class="suave">Sin horario</span>'}</td>
         <td>${c ? `<span class="pildora verde">Ligado</span><small class="suave" style="display:block;margin-top:4px">desde ${new Date(c.creado_en).toLocaleDateString('es-MX')}</small>` : '<span class="pildora gris">Sin celular</span>'}</td>
         <td style="text-align:right;white-space:nowrap"><button class="btn chico" data-inv="${e.id}">${c ? 'Nueva invitación' : 'Invitar'}</button> <button class="btn sec chico" data-edit="${e.id}">Editar</button></td></tr>`;
@@ -292,10 +296,19 @@ function formEmpleado(e = {}, cel) {
       <div><label class="etiqueta">Hora de entrada</label><input class="campo" id="f-hora" type="time" value="${esc(String(e.hora_entrada || '').slice(0, 5))}"></div>
       <div><label class="etiqueta">Tolerancia (min)</label><input class="campo" id="f-tol" type="number" min="0" max="120" value="${esc(e.tolerancia_min ?? 10)}"></div>
     </div>
+    <label class="etiqueta">Cómo checa</label>
+    <select class="campo" id="f-modo">
+      <option value="qr">Con el QR de la entrada</option>
+      <option value="casa">Home office (desde su casa, sin QR)</option>
+      <option value="ruta">En ruta: vendedor o chofer (sin QR)</option>
+    </select>
+    <div class="suave" style="font-size:13px;margin-top:6px">Sin QR siempre pide selfie y ubicación. En home office, la primera checada guarda su casa y se marcan las que salgan lejos.</div>
+    ${e.casa_lat != null ? '<label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px"><input type="checkbox" id="f-casa"> Borrar la ubicación de su casa (se guarda otra en su próxima checada)</label>' : ''}
     <div class="acciones"><button class="btn" id="f-ok">Guardar</button><button class="btn sec" data-cerrar>Cancelar</button></div>
     ${e.id ? `<div class="acciones">${cel ? '<button class="btn peligro chico" id="f-baja-cel">Desligar su celular</button>' : ''}<button class="btn peligro chico" id="f-baja">Dar de baja</button></div>` : ''}`);
+  $('#f-modo', m).value = e.modo_checada || 'qr';
   $('#f-ok', m).onclick = async () => {
-    const d = { id: e.id, nombre: $('#f-nombre', m).value.trim(), numero_checador: $('#f-num', m).value.trim(), puesto: $('#f-puesto', m).value.trim(), hora_entrada: $('#f-hora', m).value || null, tolerancia_min: Number($('#f-tol', m).value) || 0 };
+    const d = { modo_checada: $('#f-modo', m).value, borrar_casa: !!$('#f-casa', m)?.checked, id: e.id, nombre: $('#f-nombre', m).value.trim(), numero_checador: $('#f-num', m).value.trim(), puesto: $('#f-puesto', m).value.trim(), hora_entrada: $('#f-hora', m).value || null, tolerancia_min: Number($('#f-tol', m).value) || 0 };
     if (!d.nombre || !/^\w{1,24}$/.test(d.numero_checador)) return aviso('Escribe nombre y número (sólo letras y números)', 'error');
     try { await Datos.guardarEmpleado(d); m.remove(); aviso('Guardado'); vistaEmpleados(); } catch (x) { aviso(x.message, 'error'); }
   };

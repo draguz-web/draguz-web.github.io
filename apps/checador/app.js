@@ -224,6 +224,8 @@ function pintarInicio() {
     : adentro ? [[1, 'Registrar salida', 'salida'], [2, 'Salir a comer']]
     : [[0, 'Registrar entrada', '']];
   accionPrincipal = acciones[0][0];
+  const remoto = perfil?.modo && perfil.modo !== 'qr';
+  $('#b-checar-sub').textContent = remoto ? (perfil.modo === 'casa' ? 'Home office · con selfie y ubicación' : 'En ruta · con selfie y ubicación') : 'Escanea el QR de la pantalla de la entrada';
   $('#b-checar').className = 'boton-checar ' + acciones[0][2];
   $('#b-checar-txt').textContent = acciones[0][1];
   $('#b-checar-2').hidden = !acciones[1];
@@ -398,7 +400,7 @@ function ubicacion() {
     if (!navigator.geolocation) return r(null);
     navigator.geolocation.getCurrentPosition(
       (p) => r({ lat: p.coords.latitude, lng: p.coords.longitude, precision: p.coords.accuracy }),
-      () => r(null), { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 });
+      () => r(null), { enableHighAccuracy: true, timeout: 12000, maximumAge: 5000 });
   });
 }
 
@@ -410,8 +412,9 @@ async function checar(qrYa, estado = accionPrincipal) {
   Actualizador.ocupado = true;
   const gps = ubicacion();
   try {
-    const qr = qrYa || await escanear('Escanea el QR', 'Apunta a la pantalla de la entrada', (t) => leerQr(t)?.texto);
-    const foto = perfil?.pedir_selfie === false ? { grande: null, chica: null } : await tomarSelfie('Ahora una selfie', 'Mira a la cámara');
+    const remoto = perfil?.modo && perfil.modo !== 'qr' && !qrYa;
+    const qr = remoto ? null : (qrYa || await escanear('Escanea el QR', 'Apunta a la pantalla de la entrada', (t) => leerQr(t)?.texto));
+    const foto = perfil?.pedir_selfie === false && !remoto ? { grande: null, chica: null } : await tomarSelfie(remoto ? 'Tómate una selfie' : 'Ahora una selfie', 'Mira a la cámara');
     cargando('Registrando…');
     const pos = await Promise.race([gps, pausa(8000).then(() => null)]);
     const r = await api('checar', { token: cel.token, pin, qr, estado, foto: foto.grande, foto_chica: foto.chica, lat: pos?.lat, lng: pos?.lng, precision: pos?.precision });
@@ -437,7 +440,8 @@ function resultado(r) {
   $('#r-sub').textContent = `${r.empleado} · ${r.lugar || ''}`;
   const notas = [];
   if (r.sin_gps) notas.push('No se pudo leer tu ubicación. Tu encargado la revisará. Activa la ubicación para la próxima.');
-  else if (r.fuera_de_zona) notas.push(`Tu ubicación salió a ${r.distancia_m} m de la entrada. Tu encargado la revisará.`);
+  else if (r.fuera_de_zona) notas.push(r.modo === 'casa' ? `Estás a ${r.distancia_m} m de tu casa registrada. Tu encargado la revisará.` : `Tu ubicación salió a ${r.distancia_m} m de la entrada. Tu encargado la revisará.`);
+  else if (r.modo === 'casa' && r.distancia_m === 0 && r.tipo === 'entrada') notas.push('Guardamos esta ubicación como tu casa para home office.');
   if (r.nueva === false) notas.push('Esta checada ya estaba registrada.');
   $('#r-nota').hidden = !notas.length; $('#r-nota').textContent = notas.join(' ');
   $('#b-r-listo').textContent = 'Listo';
