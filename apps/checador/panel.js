@@ -186,7 +186,7 @@ async function vistaHoy() {
   chs.forEach((c) => (porEmp[c.empleado_id || 'n' + c.numero_checador] ||= []).push(c));
   const ahora = new Date();
 
-  let presentes = 0, retardos = 0, sinLlegar = 0;
+  let presentes = 0, retardos = 0, sinLlegar = 0, comiendo = 0;
   const filas = emps.map((e) => {
     const l = porEmp[e.id] || [];
     const entradas = l.filter((c) => esEntrada(c.tipo)), salidas = l.filter((c) => !esEntrada(c.tipo));
@@ -201,7 +201,10 @@ async function vistaHoy() {
       if (!primera && ahora > limite) { sinLlegar++; estado = '<span class="pildora rojo">No ha llegado</span>'; }
     }
     if (retardo) retardos++;
-    if (primera) estado = adentro ? `<span class="pildora ${retardo ? 'ambar' : 'verde'}">${retardo ? 'Retardo' : 'Adentro'}</span>` : '<span class="pildora">Ya salió</span>';
+    const enComida = ultima && ultima.tipo === 'inicio_descanso';
+    if (enComida) comiendo++;
+    if (primera) estado = enComida ? `<span class="pildora morado">En comida desde ${hora(ultima.ocurrido_en)}</span>`
+      : adentro ? `<span class="pildora ${retardo ? 'ambar' : 'verde'}">${retardo ? 'Retardo' : 'Adentro'}</span>` : '<span class="pildora">Ya salió</span>';
     const foto = fotos[celDe[e.id]?.foto_path];
     return `<tr>
       <td><div class="persona">${foto ? `<img class="avatar" src="${esc(foto)}" data-foto="${esc(foto)}" data-t="${esc(e.nombre)} · registro" alt="">` : `<span class="avatar">${esc(iniciales(e.nombre))}</span>`}
@@ -226,14 +229,14 @@ async function vistaHoy() {
       <td><div class="persona">${f ? `<img class="avatar" src="${esc(f)}" data-foto="${esc(f)}" data-t="${esc(e?.nombre || c.numero_checador)} · ${hora(c.ocurrido_en)}" alt="">` : '<span class="avatar">—</span>'}
         ${reg ? `<img class="avatar oculto-movil" src="${esc(reg)}" data-foto="${esc(reg)}" data-t="Foto de registro" alt="" style="opacity:.75">` : ''}
         <div><b>${esc(e?.nombre || 'No. ' + c.numero_checador)}</b><small>${c.origen === 'celular' ? 'Celular · QR' : 'Checador K30'}${kioDe[c.dispositivo_id] ? ' · ' + esc(kioDe[c.dispositivo_id]) : ''}</small></div></div></td>
-      <td><span class="pildora ${esEntrada(c.tipo) ? 'verde' : ''}">${esc(NOMBRE_TIPO[c.tipo] || c.tipo)}</span></td>
+      <td><span class="pildora ${c.tipo.includes('descanso') ? 'morado' : esEntrada(c.tipo) ? 'verde' : ''}">${esc(NOMBRE_TIPO[c.tipo] || c.tipo)}</span></td>
       <td><b>${hora(c.ocurrido_en)}</b></td>
       <td>${lugar}${mapa}</td></tr>`;
   }).join('');
 
   v.innerHTML = `<div class="cab"><div><h1>Hoy</h1><div class="suave">${fechaLarga(new Date())}</div></div><button class="btn sec chico" id="b-act">Actualizar</button></div>
     <div class="kpis">
-      <div class="kpi verde"><b>${presentes}</b><span>Adentro ahora</span></div>
+      <div class="kpi verde"><b>${presentes}</b><span>Adentro ahora${comiendo ? ` · ${comiendo} comiendo` : ''}</span></div>
       <div class="kpi ambar"><b>${retardos}</b><span>Retardos</span></div>
       <div class="kpi rojo"><b>${sinLlegar}</b><span>No han llegado</span></div>
       <div class="kpi"><b>${revisar}</b><span>Por revisar (ubicación)</span></div>
