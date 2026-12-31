@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Checa · Asistencia</title>
+  <meta name="theme-color" content="#1D4ED8">
+  <meta name="description" content="Checa tu entrada y salida escaneando el QR de la entrada.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="iconos/icono.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="iconos/icono-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Checa">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<div class="app">
+  <div class="demo-banda" id="banda-demo" hidden>Modo demostración: los datos se guardan sólo en este celular</div>
+
+  <!-- 1. Bienvenida (celular sin registrar) -->
+  <section class="pantalla" id="p-bienvenida" hidden>
+    <div class="centro">
+      <img class="logo" src="iconos/icono.svg" alt="">
+      <h1 class="titulo">Checa</h1>
+      <p class="sub">Para empezar, abre el enlace o escanea el QR de invitación que te dio tu encargado.</p>
+      <button class="btn ancho" id="b-escanear-inv">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></svg>
+        Escanear invitación
+      </button>
+      <div class="separador">o escribe el código</div>
+      <input class="campo" id="i-codigo" placeholder="Ej. K7MP4Q2ZX9AB" autocomplete="off" autocapitalize="characters" maxlength="12" style="text-align:center;letter-spacing:.15em;font-weight:700">
+      <button class="btn sec ancho" id="b-codigo">Continuar</button>
+      <div id="caja-demo" hidden>
+        <div class="separador">¿sólo quieres verla?</div>
+        <button class="btn sec ancho" id="b-demo">Probar demostración</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Registro: confirmar, selfie y PIN -->
+  <section class="pantalla" id="p-registro" hidden>
+    <div class="centro" style="text-align:center">
+      <div id="reg-paso-1">
+        <img class="logo" src="iconos/icono.svg" alt="" style="margin:0 auto">
+        <h1 class="titulo" id="reg-hola">Hola</h1>
+        <p class="sub" id="reg-empresa"></p>
+        <div class="tarjeta" style="text-align:left;margin:10px 0 18px">
+          <div class="fila"><div class="ic">📸</div><div class="txt"><b>Una selfie</b><small>Para que tu encargado sepa que eres tú.</small></div></div>
+          <div class="fila"><div class="ic">🔢</div><div class="txt"><b>Un PIN de 4 números</b><small>Lo pide la app cada vez que la abres.</small></div></div>
+          <div class="fila"><div class="ic">📱</div><div class="txt"><b>Sólo en este celular</b><small>Tu cuenta queda ligada a este teléfono.</small></div></div>
+        </div>
+        <button class="btn ancho" id="b-reg-selfie">Tomar selfie</button>
+      </div>
+      <div id="reg-paso-2" hidden>
+        <img class="foto-reg" id="reg-foto" alt="">
+        <h1 class="titulo" id="reg-pin-titulo" style="font-size:22px;margin-top:18px">Crea tu PIN</h1>
+        <p class="sub" id="reg-pin-sub">4 números que sólo tú sepas</p>
+        <div class="pin-puntos" id="reg-puntos"><i></i><i></i><i></i><i></i></div>
+        <div class="teclado" id="reg-teclado"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. PIN para abrir -->
+  <section class="pantalla" id="p-pin" hidden>
+    <div class="centro" style="text-align:center">
+      <img class="logo" src="iconos/icono.svg" alt="" style="margin:0 auto;width:64px;height:64px">
+      <h1 class="titulo" id="pin-hola" style="font-size:22px">Escribe tu PIN</h1>
+      <p class="sub" id="pin-empresa"></p>
+      <div class="pin-puntos" id="pin-puntos"><i></i><i></i><i></i><i></i></div>
+      <div class="teclado" id="pin-teclado"></div>
+    </div>
+  </section>
+
+  <!-- 4. App -->
+  <section class="pantalla" id="p-app" hidden>
+    <div id="tab-inicio">
+      <header class="cabeza">
+        <div class="empresa"><span id="a-empresa"></span></div>
+        <h1 id="a-hola">Hola</h1>
+        <div class="fecha" id="a-fecha"></div>
+        <div class="reloj-grande" id="a-reloj">00:00</div>
+        <div class="estado" id="a-estado">Fuera</div>
+      </header>
+      <div class="contenido">
+        <button class="boton-checar" id="b-checar">
+          <div class="icono"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3M21 14v.01M14 21h7v-4"/></svg></div>
+          <div><b id="b-checar-txt">Registrar entrada</b><span>Escanea el QR de la pantalla de la entrada</span></div>
+        </button>
+        <div class="tarjeta" id="a-hoy"></div>
+        <div class="tarjeta" id="a-turno"></div>
+      </div>
+    </div>
+    <div id="tab-historial" hidden>
+      <div class="cab-simple"><h1>Historial</h1><p class="suave" style="margin:4px 0 0">Tus últimos 31 días</p></div>
+      <div class="contenido" style="margin-top:8px" id="h-lista"></div>
+    </div>
+    <div id="tab-mas" hidden>
+      <div class="cab-simple"><h1>Más</h1></div>
+      <div class="contenido" style="margin-top:8px">
+        <div class="tarjeta" id="m-datos"></div>
+        <div class="tarjeta">
+          <div class="fila"><div class="ic">🔄</div><div class="txt"><b>Se actualiza sola</b><small id="m-version"></small></div></div>
+          <div class="fila"><div class="ic">📲</div><div class="txt"><b>Instálala en tu pantalla</b><small id="m-instalar">En el menú del navegador elige "Agregar a pantalla de inicio".</small></div><button class="btn chico" id="b-instalar" hidden>Instalar</button></div>
+          <div class="fila"><div class="ic">🔁</div><div class="txt"><b>¿Cambiaste de celular?</b><small>Pide a tu encargado una invitación nueva. La de este celular se desactiva sola.</small></div></div>
+        </div>
+        <button class="btn peligro ancho" id="b-salir">Quitar mi cuenta de este celular</button>
+      </div>
+    </div>
+    <nav class="barra"><div class="barra-int">
+      <button data-tab="inicio" class="activo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Checar</button>
+      <button data-tab="historial"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Historial</button>
+      <button data-tab="mas"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>Más</button>
+    </div></nav>
+  </section>
+</div>
+
+<!-- Cámara (QR o selfie) -->
+<div class="camara" id="camara" hidden>
+  <video id="video" playsinline muted autoplay></video>
+  <div class="capa">
+    <div><h3 id="cam-titulo">Escanea el QR</h3><p id="cam-sub">Apunta a la pantalla de la entrada</p></div>
+    <div id="cam-marco" class="marco-qr"><div class="linea"></div></div>
+    <button class="btn sec" id="b-cam-cancelar">Cancelar</button>
+  </div>
+</div>
+<div class="destello" id="destello"></div>
+
+<!-- Resultado -->
+<div class="resultado" id="resultado" hidden>
+  <div class="circulo" id="r-icono"></div>
+  <h2 id="r-titulo">Entrada registrada</h2>
+  <div class="hora" id="r-hora"></div>
+  <div id="r-sub"></div>
+  <div class="nota" id="r-nota" hidden></div>
+  <button class="btn" id="b-r-listo">Listo</button>
+</div>
+
+<div class="cargando" id="cargando" hidden><div><div class="giro"></div><span id="cargando-txt">Un momento…</span></div></div>
+<canvas id="lienzo" hidden></canvas>
+
+<script src="config.js"></script>
+<script src="comun.js"></script>
+<script src="vendor/jsQR.js" defer></script>
+<script src="app.js"></script>
+</body>
+</html>
