@@ -1,7 +1,7 @@
 // Checa · código compartido por la app del empleado, la tablet de la entrada y el panel.
 'use strict';
 
-const CHECA_VERSION = '1.3.0';
+const CHECA_VERSION = '1.4.0';
 const CFG = window.CHECA_CONFIG || {};
 const MODO_DEMO = !(CFG.url && CFG.anonKey);
 
@@ -34,6 +34,22 @@ const fechaLarga = (d) => { d = new Date(d); return `${DIAS[d.getDay()][0].toUpp
 const claveDia = (d) => { d = new Date(d); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const duracion = (ms) => { const m = Math.max(0, Math.round(ms / 60000)); return `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} m`; };
 const NOMBRE_TIPO = { entrada: 'Entrada', salida: 'Salida', inicio_descanso: 'Salida a comer', fin_descanso: 'Regreso de comer', entrada_extra: 'Entrada extra', salida_extra: 'Salida extra' };
+const NOMBRE_SOLICITUD = { olvido: 'Olvidé checar', permiso: 'Permiso', vacaciones: 'Vacaciones', incapacidad: 'Incapacidad' };
+const DIAS_CORTOS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+
+// Horario del día: { e:'08:00', s:'17:00', noche:bool } · null = descansa · undefined = sin horario.
+// horario = { "0".."6": {e,s} | null } (0 = domingo). Si no hay horario semanal, usa hora_entrada.
+function turnoDe(emp, fecha = new Date()) {
+  const h = emp?.horario;
+  if (h && typeof h === 'object' && Object.keys(h).length) {
+    const t = h[String(new Date(fecha).getDay())];
+    if (!t || !t.e) return null;
+    return { e: t.e, s: t.s || null, noche: !!(t.s && t.s < t.e) };
+  }
+  if (emp?.hora_entrada) return { e: String(emp.hora_entrada).slice(0, 5), s: null, noche: false };
+  return undefined;
+}
+const enFecha = (dia, hhmm, sumaDias = 0) => { const d = new Date(dia); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + sumaDias); const [h, m] = hhmm.split(':').map(Number); d.setHours(h, m); return d; };
 const esEntrada = (t) => ['entrada', 'fin_descanso', 'entrada_extra'].includes(t);
 
 function aviso(texto, tipo = '') {
@@ -132,7 +148,7 @@ const Demo = {
       case 'entrar': {
         const { e } = await Demo.validar(d, p);
         const ult = d.checadas.filter((c) => c.empleado_id === e.id).sort((a, b) => b.ocurrido_en.localeCompare(a.ocurrido_en))[0];
-        return { empresa: d.empresa, empleado: e.nombre, numero: e.numero_checador, puesto: e.puesto, hora_entrada: e.hora_entrada, pedir_selfie: d.pedir_selfie !== false, modo: e.modo_checada || 'qr', ultima: ult ? { tipo: ult.tipo, ocurrido_en: ult.ocurrido_en } : null };
+        return { empresa: d.empresa, empleado: e.nombre, numero: e.numero_checador, puesto: e.puesto, hora_entrada: e.hora_entrada, horario: e.horario || null, pedir_selfie: d.pedir_selfie !== false, modo: e.modo_checada || 'qr', ultima: ult ? { tipo: ult.tipo, ocurrido_en: ult.ocurrido_en } : null };
       }
       case 'checar': {
         const { c, e } = await Demo.validar(d, p);
@@ -168,7 +184,20 @@ const Demo = {
       }
       case 'historial': {
         const { e } = await Demo.validar(d, p);
-        return { checadas: d.checadas.filter((c) => c.empleado_id === e.id).sort((a, b) => b.ocurrido_en.localeCompare(a.ocurrido_en)).map((c) => ({ id: c.id, tipo: c.tipo, ocurrido_en: c.ocurrido_en, origen: c.origen, revisar: !!c.crudo?.revisar })) };
+        return { checadas: [...d.checadas, ...(d.ajustes || [])].filter((c) => c.empleado_id === e.id).sort((a, b) => b.ocurrido_en.localeCompare(a.ocurrido_en)).map((c) => ({ id: c.id, tipo: c.tipo, ocurrido_en: c.ocurrido_en, origen: c.origen, revisar: !!c.crudo?.revisar })) };
+      }
+      case 'solicitar': {
+        const { e } = await Demo.validar(d, p);
+        if (!NOMBRE_SOLICITUD[p.tipo] || !/^\d{4}-\d{2}-\d{2}$/.test(p.fecha || '')) throw new Error('Datos incompletos');
+        if (p.fecha_fin && p.fecha_fin < p.fecha) throw new Error('Revisa las fechas');
+        if (p.tipo === 'olvido' && (!p.hora || !p.tipo_checada)) throw new Error('Indica la hora y qué olvidaste checar');
+        (d.solicitudes ||= []).push({ id: uuid(), empleado_id: e.id, tipo: p.tipo, fecha: p.fecha, fecha_fin: p.tipo === 'olvido' ? null : (p.fecha_fin || null), hora: p.tipo === 'olvido' ? p.hora : null, tipo_checada: p.tipo === 'olvido' ? p.tipo_checada : null, motivo: String(p.motivo || '').slice(0, 500), estado: 'pendiente', respuesta: null, creada_en: new Date().toISOString() });
+        Demo.guardar(d);
+        return { ok: true };
+      }
+      case 'mis_solicitudes': {
+        const { e } = await Demo.validar(d, p);
+        return { solicitudes: (d.solicitudes || []).filter((x) => x.empleado_id === e.id).sort((a, b) => b.creada_en.localeCompare(a.creada_en)).slice(0, 30) };
       }
       case 'kiosco':
         return { empresa: d.empresa, nombre: DEMO_KIOSCO.nombre, ahora: Date.now() };

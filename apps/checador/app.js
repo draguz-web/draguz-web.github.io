@@ -167,6 +167,8 @@ async function entrar(v, silencioso) {
     mostrar('p-app');
     pintarInicio();
     cargarHistorial();
+    cargarSolicitudes();
+    Recordatorio.programar();
     if (qrPendiente) { const q = qrPendiente; qrPendiente = null; checar(q, accionPrincipal); }
   } catch (e) {
     cargando();
@@ -238,8 +240,10 @@ function pintarInicio() {
         <div class="der">${hora(c.ocurrido_en)}</div></div>`).join('')
     : `<p class="suave" style="margin:0">Todavía no hay checadas hoy.</p>`);
 
-  const he = perfil?.hora_entrada;
-  $('#a-turno').innerHTML = `<div class="fila"><div class="ic">📅</div><div class="txt"><b>Turno</b><small>${he ? `Entrada a las ${esc(String(he).slice(0, 5))}` : 'Sin horario asignado'}</small></div></div>`;
+  const t = turnoDe(perfil);
+  const manana = turnoDe(perfil, new Date(Date.now() + 864e5));
+  $('#a-turno').innerHTML = `<div class="fila"><div class="ic">📅</div><div class="txt"><b>Turno de hoy</b><small>${t === null ? 'Hoy descansas' : t ? `${t.e}${t.s ? ` a ${t.s}${t.noche ? ' (termina mañana)' : ''}` : ''}` : 'Sin horario asignado'}</small></div>
+    ${perfil?.horario ? `<div class="der suave" style="font-size:13px;text-align:right">Mañana<br><b style="color:var(--texto)">${manana === null ? 'Descansas' : manana ? manana.e : '—'}</b></div>` : ''}</div>`;
   relojTick();
 }
 
@@ -287,11 +291,100 @@ function pintarMas() {
 
 $$('.barra button').forEach((b) => b.onclick = () => {
   $$('.barra button').forEach((x) => x.classList.toggle('activo', x === b));
-  ['inicio', 'historial', 'mas'].forEach((t) => { $('#tab-' + t).hidden = t !== b.dataset.tab; });
+  ['inicio', 'historial', 'solicitudes', 'mas'].forEach((t) => { $('#tab-' + t).hidden = t !== b.dataset.tab; });
   if (b.dataset.tab === 'historial') pintarHistorial();
   if (b.dataset.tab === 'mas') pintarMas();
+  if (b.dataset.tab === 'solicitudes') { cargarSolicitudes(); $('#s-globo').hidden = true; }
   window.scrollTo(0, 0);
 });
+
+// ---------------------------------------------------------------------
+// Solicitudes: olvidé checar, permiso, vacaciones, incapacidad
+// ---------------------------------------------------------------------
+let solicitudes = [];
+const VISTO_SOL = 'checa-sol-vistas';
+async function cargarSolicitudes() {
+  try {
+    solicitudes = (await api('mis_solicitudes', { token: cel.token, pin })).solicitudes || [];
+    pintarSolicitudes();
+    // Puntito rojo si el encargado respondió algo que no has visto
+    const vistas = JSON.parse(localStorage.getItem(VISTO_SOL) || '[]');
+    const nuevas = solicitudes.filter((x) => x.estado !== 'pendiente' && !vistas.includes(x.id));
+    if (!$('#tab-solicitudes').hidden) localStorage.setItem(VISTO_SOL, JSON.stringify(solicitudes.filter((x) => x.estado !== 'pendiente').map((x) => x.id)));
+    else $('#s-globo').hidden = !nuevas.length;
+  } catch { }
+}
+const fechaCorta = (f) => { const d = new Date(f + 'T12:00'); return `${DIAS_CORTOS[d.getDay()]} ${d.getDate()} ${MESES[d.getMonth()]}`; };
+function pintarSolicitudes() {
+  $('#s-lista').innerHTML = solicitudes.length ? solicitudes.map((x) => `<div class="tarjeta sol" style="margin-bottom:10px">
+      <div class="txt"><b>${esc(NOMBRE_SOLICITUD[x.tipo])}</b>
+        <small>${x.tipo === 'olvido' ? `${esc(NOMBRE_TIPO[x.tipo_checada])} · ${fechaCorta(x.fecha)} ${esc(String(x.hora).slice(0, 5))}` : `${fechaCorta(x.fecha)}${x.fecha_fin && x.fecha_fin !== x.fecha ? ' al ' + fechaCorta(x.fecha_fin) : ''}`}</small>
+        ${x.motivo ? `<small>“${esc(x.motivo)}”</small>` : ''}${x.respuesta ? `<small><b>Encargado:</b> ${esc(x.respuesta)}</small>` : ''}</div>
+      <span class="pildora ${x.estado === 'aprobada' ? 'verde' : x.estado === 'rechazada' ? 'rojo' : 'ambar'}">${x.estado === 'aprobada' ? 'Aprobada' : x.estado === 'rechazada' ? 'Rechazada' : 'Pendiente'}</span></div>`).join('')
+    : '<div class="tarjeta suave">Aún no has hecho solicitudes.</div>';
+}
+$$('[data-sol]').forEach((b) => b.onclick = () => {
+  $$('[data-sol]').forEach((x) => x.classList.toggle('activo', x === b));
+  const tipo = b.dataset.sol, hoy = claveDia(new Date()), f = $('#s-form');
+  f.hidden = false;
+  f.innerHTML = tipo === 'olvido' ? `<b>¿Qué olvidaste checar?</b>
+      <select class="campo" id="s-tc" style="margin-top:10px"><option value="entrada">Entrada</option><option value="salida">Salida</option><option value="inicio_descanso">Salida a comer</option><option value="fin_descanso">Regreso de comer</option></select>
+      <div class="rejilla-2"><div><label class="etiqueta">Día</label><input class="campo" type="date" id="s-f" value="${hoy}" max="${hoy}"></div>
+      <div><label class="etiqueta">Hora</label><input class="campo" type="time" id="s-h"></div></div>`
+    : `<b>${esc(NOMBRE_SOLICITUD[tipo])}</b>
+      <div class="rejilla-2"><div><label class="etiqueta">Desde</label><input class="campo" type="date" id="s-f" value="${hoy}"></div>
+      <div><label class="etiqueta">Hasta</label><input class="campo" type="date" id="s-ff" value="${hoy}"></div></div>`;
+  f.innerHTML += `<label class="etiqueta">Motivo ${tipo === 'olvido' ? '(opcional)' : ''}</label><input class="campo" id="s-m" maxlength="300" placeholder="${tipo === 'incapacidad' ? 'Folio del IMSS si lo tienes' : 'Cuéntale a tu encargado'}">
+    <button class="btn ancho" id="s-ok" style="margin-top:14px">Enviar solicitud</button>`;
+  $('#s-ok').onclick = async () => {
+    const d = { tipo, fecha: $('#s-f').value, fecha_fin: $('#s-ff')?.value || null, hora: $('#s-h')?.value || null, tipo_checada: $('#s-tc')?.value || null, motivo: $('#s-m').value.trim() };
+    if (!d.fecha || (tipo === 'olvido' && !d.hora)) return aviso('Escribe el día y la hora', 'error');
+    if (d.fecha_fin && d.fecha_fin < d.fecha) return aviso('La fecha final va después de la inicial', 'error');
+    cargando('Enviando…');
+    try { await api('solicitar', { token: cel.token, pin, ...d }); cargando(); aviso('Listo, tu encargado la verá en su panel', 'ok'); f.hidden = true; $$('[data-sol]').forEach((x) => x.classList.remove('activo')); cargarSolicitudes(); }
+    catch (e) { cargando(); aviso(e.message, 'error'); }
+  };
+  f.scrollIntoView({ behavior: 'smooth', block: 'center' });
+});
+
+// ---------------------------------------------------------------------
+// Recordatorio de checar (sólo en la app de Android: notificación local
+// 5 minutos antes de la entrada de cada día de su horario)
+// ---------------------------------------------------------------------
+const Recordatorio = {
+  plugin: () => window.Capacitor?.Plugins?.LocalNotifications,
+  activo: () => localStorage.getItem('checa-recordar') === '1',
+  async programar() {
+    const LN = Recordatorio.plugin();
+    $('#f-recordar').hidden = !LN;
+    if (!LN) return;
+    $('#b-recordar').textContent = Recordatorio.activo() ? 'Apagar' : 'Activar';
+    try {
+      const pend = await LN.getPending();
+      if (pend.notifications?.length) await LN.cancel({ notifications: pend.notifications.map((n) => ({ id: n.id })) });
+      if (!Recordatorio.activo()) return;
+      const avisos = [];
+      for (let dia = 0; dia < 7; dia++) {
+        const ref = new Date(); ref.setDate(ref.getDate() + ((dia - ref.getDay() + 7) % 7));
+        const t = turnoDe(perfil, ref);
+        if (!t) continue;
+        let [h, m] = t.e.split(':').map(Number); m -= 5; if (m < 0) { m += 60; h = (h + 23) % 24; }
+        avisos.push({ id: 100 + dia, title: 'Hora de checar', body: `Tu entrada es a las ${t.e}. No olvides escanear el QR.`, schedule: { on: { weekday: dia + 1, hour: h, minute: m }, allowWhileIdle: true } });
+      }
+      if (avisos.length) await LN.schedule({ notifications: avisos });
+      $('#m-recordar').textContent = avisos.length ? `Te avisa 5 min antes de tu entrada (${avisos.length} días a la semana).` : 'Tu encargado aún no te pone horario.';
+    } catch { }
+  },
+};
+$('#b-recordar').onclick = async () => {
+  const LN = Recordatorio.plugin(); if (!LN) return;
+  if (!Recordatorio.activo()) {
+    const p = await LN.requestPermissions().catch(() => ({}));
+    if (p.display !== 'granted') return aviso('Permite las notificaciones de Checa en Ajustes del celular', 'error');
+    localStorage.setItem('checa-recordar', '1');
+  } else localStorage.removeItem('checa-recordar');
+  Recordatorio.programar();
+};
 
 // ---------------------------------------------------------------------
 // Cámara: QR y selfie

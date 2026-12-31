@@ -97,11 +97,28 @@
       <div class="cab-simple"><h1>Historial</h1><p class="suave" style="margin:4px 0 0">Tus últimos 31 días</p></div>
       <div class="contenido" style="margin-top:8px" id="h-lista"></div>
     </div>
+    <div id="tab-solicitudes" hidden>
+      <div class="cab-simple"><h1>Solicitudes</h1><p class="suave" style="margin:4px 0 0">Pide a tu encargado una corrección, permiso o vacaciones</p></div>
+      <div class="contenido" style="margin-top:8px">
+        <div class="tarjeta">
+          <div class="opciones-sol">
+            <button data-sol="olvido">⏰<b>Olvidé checar</b></button>
+            <button data-sol="permiso">🙋<b>Permiso</b></button>
+            <button data-sol="vacaciones">🏖️<b>Vacaciones</b></button>
+            <button data-sol="incapacidad">🩺<b>Incapacidad</b></button>
+          </div>
+        </div>
+        <div id="s-form" class="tarjeta" hidden></div>
+        <h2 class="seccion" style="margin:18px 4px 8px">Mis solicitudes</h2>
+        <div id="s-lista"></div>
+      </div>
+    </div>
     <div id="tab-mas" hidden>
       <div class="cab-simple"><h1>Más</h1></div>
       <div class="contenido" style="margin-top:8px">
         <div class="tarjeta" id="m-datos"></div>
         <div class="tarjeta">
+          <div class="fila" id="f-recordar" hidden><div class="ic">🔔</div><div class="txt"><b>Recordarme checar</b><small id="m-recordar">Te avisa 5 minutos antes de tu entrada.</small></div><button class="btn chico" id="b-recordar">Activar</button></div>
           <div class="fila"><div class="ic">🔄</div><div class="txt"><b>Se actualiza sola</b><small id="m-version"></small></div></div>
           <div class="fila"><div class="ic">📲</div><div class="txt"><b>Instálala en tu pantalla</b><small id="m-instalar">En el menú del navegador elige "Agregar a pantalla de inicio".</small></div><button class="btn chico" id="b-instalar" hidden>Instalar</button><a class="btn chico" id="b-apk" hidden href="https://github.com/draguz-web/draguz-web.github.io/releases/download/checa-apk/Checa.apk">APK</a></div>
           <div class="fila"><div class="ic">🔁</div><div class="txt"><b>¿Cambiaste de celular?</b><small>Pide a tu encargado una invitación nueva. La de este celular se desactiva sola.</small></div></div>
@@ -116,6 +133,7 @@
     <nav class="barra"><div class="barra-int">
       <button data-tab="inicio" class="activo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Checar</button>
       <button data-tab="historial"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Historial</button>
+      <button data-tab="solicitudes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg>Solicitudes<i class="globo" id="s-globo" hidden></i></button>
       <button data-tab="mas"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>Más</button>
     </div></nav>
   </section>
