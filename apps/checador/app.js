@@ -8,6 +8,7 @@ let perfil = null;         // respuesta de "entrar"
 let historial = [];
 let qrPendiente = null;    // QR que llegó por la URL (cámara normal del celular)
 let instalar = null;
+const ICONO_COMIDA = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 21V3c-2 1-3.5 3.5-3.5 7 0 1.5 1 2.5 3.5 2.5"/></svg>';
 let accionPrincipal = 0, ultimoEstado = 0;  // 0 entrada, 1 salida, 2 sale a comer, 3 regresa de comer
 
 // ---------------------------------------------------------------------
@@ -24,6 +25,9 @@ function iniciar() {
   $('#banda-demo').hidden = !MODO_DEMO;
   $('#caja-demo').hidden = !MODO_DEMO;
   $('#m-version').textContent = `Versión ${CHECA_VERSION}. Cuando hay una nueva se instala sola.`;
+  if (window.Capacitor?.isNativePlatform?.()) $('#m-instalar').closest('.fila').hidden = true;
+  else if (/iPhone|iPad|iPod/.test(navigator.userAgent)) $('#m-instalar').textContent = 'En Safari toca Compartir (el cuadro con flecha) y luego "Agregar a inicio".';
+  else if (/Android/.test(navigator.userAgent)) { $('#m-instalar').textContent = 'Descarga la app para Android o agrégala a tu pantalla de inicio.'; $('#b-apk').hidden = false; }
 
   const u = new URL(location.href);
   const inv = u.searchParams.get('inv');
@@ -85,7 +89,7 @@ function codigoDe(texto) {
 async function abrirInvitacion(codigo, nombreDemo) {
   cargando('Revisando invitación…');
   try {
-    const info = codigo === 'DEMO' ? { empleado: nombreDemo, empresa: Demo.leer().empresa } : await api('invitacion', { codigo });
+    const info = codigo === 'DEMO' ? { empleado: nombreDemo, empresa: Demo.leer().empresa, pedir_selfie: Demo.leer().pedir_selfie !== false } : await api('invitacion', { codigo });
     cargando();
     registro(codigo, info, nombreDemo);
   } catch (e) {
@@ -100,11 +104,16 @@ function registro(codigo, info, nombreDemo) {
   $('#reg-paso-1').hidden = false; $('#reg-paso-2').hidden = true;
   $('#reg-hola').textContent = `Hola, ${String(info.empleado || '').split(' ')[0]}`;
   $('#reg-empresa').textContent = `Vas a registrar tu celular para checar en ${info.empresa}.`;
+  const conSelfie = info.pedir_selfie !== false;
+  $('#b-reg-selfie').textContent = conSelfie ? 'Tomar selfie' : 'Continuar';
+  $('#reg-selfie-fila').hidden = !conSelfie;
   $('#b-reg-selfie').onclick = async () => {
-    let foto;
-    try { foto = await tomarSelfie('Selfie de registro', 'Mira a la cámara, con buena luz'); }
-    catch (e) { if (e.message !== 'cancelado') aviso(e.message, 'error'); return; }
-    $('#reg-foto').src = foto.chica;
+    let foto = { grande: null, chica: null };
+    if (conSelfie) {
+      try { foto = await tomarSelfie('Selfie de registro', 'Mira a la cámara, con buena luz'); }
+      catch (e) { if (e.message !== 'cancelado') aviso(e.message, 'error'); return; }
+    }
+    $('#reg-foto').src = foto.chica || 'iconos/icono.svg';
     $('#reg-paso-1').hidden = true; $('#reg-paso-2').hidden = false;
     let primero = null;
     const t = teclado($('#reg-teclado'), $('#reg-puntos'), async (v) => {
@@ -158,6 +167,8 @@ async function entrar(v, silencioso) {
     mostrar('p-app');
     pintarInicio();
     cargarHistorial();
+    cargarSolicitudes();
+    Recordatorio.programar();
     if (qrPendiente) { const q = qrPendiente; qrPendiente = null; checar(q, accionPrincipal); }
   } catch (e) {
     cargando();
@@ -212,23 +223,27 @@ function pintarInicio() {
     : (ult ? `Fuera · última salida ${hora(ult.ocurrido_en)}` : 'Aún no checas hoy');
   // Botón principal y secundario según dónde estás
   const acciones = enComida ? [[3, 'Regresar de comer', 'comida'], [1, 'Registrar salida (ya no regreso)']]
-    : adentro ? [[1, 'Registrar salida', 'salida'], [2, '🍽️  Salir a comer']]
+    : adentro ? [[1, 'Registrar salida', 'salida'], [2, 'Salir a comer']]
     : [[0, 'Registrar entrada', '']];
   accionPrincipal = acciones[0][0];
+  const remoto = perfil?.modo && perfil.modo !== 'qr';
+  $('#b-checar-sub').textContent = remoto ? (perfil.modo === 'casa' ? 'Home office · con selfie y ubicación' : 'En ruta · con selfie y ubicación') : 'Escanea el QR de la pantalla de la entrada';
   $('#b-checar').className = 'boton-checar ' + acciones[0][2];
   $('#b-checar-txt').textContent = acciones[0][1];
   $('#b-checar-2').hidden = !acciones[1];
-  if (acciones[1]) { $('#b-checar-2').textContent = acciones[1][1]; $('#b-checar-2').onclick = () => checar(null, acciones[1][0]); }
+  if (acciones[1]) { $('#b-checar-2').innerHTML = (acciones[1][0] === 2 ? ICONO_COMIDA : '') + esc(acciones[1][1]); $('#b-checar-2').onclick = () => checar(null, acciones[1][0]); }
 
   const hoy = checadasDeHoy();
   $('#a-hoy').innerHTML = `<h2 class="seccion" style="margin:0 0 12px">Hoy</h2>` + (hoy.length
-    ? hoy.map((c) => `<div class="fila"><div class="ic ${c.tipo.includes('descanso') ? 'morado' : esEntrada(c.tipo) ? 'verde' : 'naranja'}">${c.tipo.includes('descanso') ? '🍽️' : esEntrada(c.tipo) ? '↘' : '↗'}</div>
-        <div class="txt"><b>${esc(NOMBRE_TIPO[c.tipo] || c.tipo)}</b><small>${c.revisar ? 'En revisión por ubicación' : 'Con QR y selfie'}</small></div>
+    ? hoy.map((c) => `<div class="fila"><div class="ic ${c.tipo.includes('descanso') ? 'morado' : esEntrada(c.tipo) ? 'verde' : 'naranja'}">${c.tipo.includes('descanso') ? ICONO_COMIDA : esEntrada(c.tipo) ? '↘' : '↗'}</div>
+        <div class="txt"><b>${esc(NOMBRE_TIPO[c.tipo] || c.tipo)}</b><small>${c.revisar ? 'En revisión por ubicación' : perfil?.pedir_selfie === false ? 'Con QR' : 'Con QR y selfie'}</small></div>
         <div class="der">${hora(c.ocurrido_en)}</div></div>`).join('')
     : `<p class="suave" style="margin:0">Todavía no hay checadas hoy.</p>`);
 
-  const he = perfil?.hora_entrada;
-  $('#a-turno').innerHTML = `<div class="fila"><div class="ic">📅</div><div class="txt"><b>Turno</b><small>${he ? `Entrada a las ${esc(String(he).slice(0, 5))}` : 'Sin horario asignado'}</small></div></div>`;
+  const t = turnoDe(perfil);
+  const manana = turnoDe(perfil, new Date(Date.now() + 864e5));
+  $('#a-turno').innerHTML = `<div class="fila"><div class="ic">📅</div><div class="txt"><b>Turno de hoy</b><small>${t === null ? 'Hoy descansas' : t ? `${t.e}${t.s ? ` a ${t.s}${t.noche ? ' (termina mañana)' : ''}` : ''}` : 'Sin horario asignado'}</small></div>
+    ${perfil?.horario ? `<div class="der suave" style="font-size:13px;text-align:right">Mañana<br><b style="color:var(--texto)">${manana === null ? 'Descansas' : manana ? manana.e : '—'}</b></div>` : ''}</div>`;
   relojTick();
 }
 
@@ -276,11 +291,100 @@ function pintarMas() {
 
 $$('.barra button').forEach((b) => b.onclick = () => {
   $$('.barra button').forEach((x) => x.classList.toggle('activo', x === b));
-  ['inicio', 'historial', 'mas'].forEach((t) => { $('#tab-' + t).hidden = t !== b.dataset.tab; });
+  ['inicio', 'historial', 'solicitudes', 'mas'].forEach((t) => { $('#tab-' + t).hidden = t !== b.dataset.tab; });
   if (b.dataset.tab === 'historial') pintarHistorial();
   if (b.dataset.tab === 'mas') pintarMas();
+  if (b.dataset.tab === 'solicitudes') { cargarSolicitudes(); $('#s-globo').hidden = true; }
   window.scrollTo(0, 0);
 });
+
+// ---------------------------------------------------------------------
+// Solicitudes: olvidé checar, permiso, vacaciones, incapacidad
+// ---------------------------------------------------------------------
+let solicitudes = [];
+const VISTO_SOL = 'checa-sol-vistas';
+async function cargarSolicitudes() {
+  try {
+    solicitudes = (await api('mis_solicitudes', { token: cel.token, pin })).solicitudes || [];
+    pintarSolicitudes();
+    // Puntito rojo si el encargado respondió algo que no has visto
+    const vistas = JSON.parse(localStorage.getItem(VISTO_SOL) || '[]');
+    const nuevas = solicitudes.filter((x) => x.estado !== 'pendiente' && !vistas.includes(x.id));
+    if (!$('#tab-solicitudes').hidden) localStorage.setItem(VISTO_SOL, JSON.stringify(solicitudes.filter((x) => x.estado !== 'pendiente').map((x) => x.id)));
+    else $('#s-globo').hidden = !nuevas.length;
+  } catch { }
+}
+const fechaCorta = (f) => { const d = new Date(f + 'T12:00'); return `${DIAS_CORTOS[d.getDay()]} ${d.getDate()} ${MESES[d.getMonth()]}`; };
+function pintarSolicitudes() {
+  $('#s-lista').innerHTML = solicitudes.length ? solicitudes.map((x) => `<div class="tarjeta sol" style="margin-bottom:10px">
+      <div class="txt"><b>${esc(NOMBRE_SOLICITUD[x.tipo])}</b>
+        <small>${x.tipo === 'olvido' ? `${esc(NOMBRE_TIPO[x.tipo_checada])} · ${fechaCorta(x.fecha)} ${esc(String(x.hora).slice(0, 5))}` : `${fechaCorta(x.fecha)}${x.fecha_fin && x.fecha_fin !== x.fecha ? ' al ' + fechaCorta(x.fecha_fin) : ''}`}</small>
+        ${x.motivo ? `<small>“${esc(x.motivo)}”</small>` : ''}${x.respuesta ? `<small><b>Encargado:</b> ${esc(x.respuesta)}</small>` : ''}</div>
+      <span class="pildora ${x.estado === 'aprobada' ? 'verde' : x.estado === 'rechazada' ? 'rojo' : 'ambar'}">${x.estado === 'aprobada' ? 'Aprobada' : x.estado === 'rechazada' ? 'Rechazada' : 'Pendiente'}</span></div>`).join('')
+    : '<div class="tarjeta suave">Aún no has hecho solicitudes.</div>';
+}
+$$('[data-sol]').forEach((b) => b.onclick = () => {
+  $$('[data-sol]').forEach((x) => x.classList.toggle('activo', x === b));
+  const tipo = b.dataset.sol, hoy = claveDia(new Date()), f = $('#s-form');
+  f.hidden = false;
+  f.innerHTML = tipo === 'olvido' ? `<b>¿Qué olvidaste checar?</b>
+      <select class="campo" id="s-tc" style="margin-top:10px"><option value="entrada">Entrada</option><option value="salida">Salida</option><option value="inicio_descanso">Salida a comer</option><option value="fin_descanso">Regreso de comer</option></select>
+      <div class="rejilla-2"><div><label class="etiqueta">Día</label><input class="campo" type="date" id="s-f" value="${hoy}" max="${hoy}"></div>
+      <div><label class="etiqueta">Hora</label><input class="campo" type="time" id="s-h"></div></div>`
+    : `<b>${esc(NOMBRE_SOLICITUD[tipo])}</b>
+      <div class="rejilla-2"><div><label class="etiqueta">Desde</label><input class="campo" type="date" id="s-f" value="${hoy}"></div>
+      <div><label class="etiqueta">Hasta</label><input class="campo" type="date" id="s-ff" value="${hoy}"></div></div>`;
+  f.innerHTML += `<label class="etiqueta">Motivo ${tipo === 'olvido' ? '(opcional)' : ''}</label><input class="campo" id="s-m" maxlength="300" placeholder="${tipo === 'incapacidad' ? 'Folio del IMSS si lo tienes' : 'Cuéntale a tu encargado'}">
+    <button class="btn ancho" id="s-ok" style="margin-top:14px">Enviar solicitud</button>`;
+  $('#s-ok').onclick = async () => {
+    const d = { tipo, fecha: $('#s-f').value, fecha_fin: $('#s-ff')?.value || null, hora: $('#s-h')?.value || null, tipo_checada: $('#s-tc')?.value || null, motivo: $('#s-m').value.trim() };
+    if (!d.fecha || (tipo === 'olvido' && !d.hora)) return aviso('Escribe el día y la hora', 'error');
+    if (d.fecha_fin && d.fecha_fin < d.fecha) return aviso('La fecha final va después de la inicial', 'error');
+    cargando('Enviando…');
+    try { await api('solicitar', { token: cel.token, pin, ...d }); cargando(); aviso('Listo, tu encargado la verá en su panel', 'ok'); f.hidden = true; $$('[data-sol]').forEach((x) => x.classList.remove('activo')); cargarSolicitudes(); }
+    catch (e) { cargando(); aviso(e.message, 'error'); }
+  };
+  f.scrollIntoView({ behavior: 'smooth', block: 'center' });
+});
+
+// ---------------------------------------------------------------------
+// Recordatorio de checar (sólo en la app de Android: notificación local
+// 5 minutos antes de la entrada de cada día de su horario)
+// ---------------------------------------------------------------------
+const Recordatorio = {
+  plugin: () => window.Capacitor?.Plugins?.LocalNotifications,
+  activo: () => localStorage.getItem('checa-recordar') === '1',
+  async programar() {
+    const LN = Recordatorio.plugin();
+    $('#f-recordar').hidden = !LN;
+    if (!LN) return;
+    $('#b-recordar').textContent = Recordatorio.activo() ? 'Apagar' : 'Activar';
+    try {
+      const pend = await LN.getPending();
+      if (pend.notifications?.length) await LN.cancel({ notifications: pend.notifications.map((n) => ({ id: n.id })) });
+      if (!Recordatorio.activo()) return;
+      const avisos = [];
+      for (let dia = 0; dia < 7; dia++) {
+        const ref = new Date(); ref.setDate(ref.getDate() + ((dia - ref.getDay() + 7) % 7));
+        const t = turnoDe(perfil, ref);
+        if (!t) continue;
+        let [h, m] = t.e.split(':').map(Number); m -= 5; if (m < 0) { m += 60; h = (h + 23) % 24; }
+        avisos.push({ id: 100 + dia, title: 'Hora de checar', body: `Tu entrada es a las ${t.e}. No olvides escanear el QR.`, schedule: { on: { weekday: dia + 1, hour: h, minute: m }, allowWhileIdle: true } });
+      }
+      if (avisos.length) await LN.schedule({ notifications: avisos });
+      $('#m-recordar').textContent = avisos.length ? `Te avisa 5 min antes de tu entrada (${avisos.length} días a la semana).` : 'Tu encargado aún no te pone horario.';
+    } catch { }
+  },
+};
+$('#b-recordar').onclick = async () => {
+  const LN = Recordatorio.plugin(); if (!LN) return;
+  if (!Recordatorio.activo()) {
+    const p = await LN.requestPermissions().catch(() => ({}));
+    if (p.display !== 'granted') return aviso('Permite las notificaciones de Checa en Ajustes del celular', 'error');
+    localStorage.setItem('checa-recordar', '1');
+  } else localStorage.removeItem('checa-recordar');
+  Recordatorio.programar();
+};
 
 // ---------------------------------------------------------------------
 // Cámara: QR y selfie
@@ -389,7 +493,7 @@ function ubicacion() {
     if (!navigator.geolocation) return r(null);
     navigator.geolocation.getCurrentPosition(
       (p) => r({ lat: p.coords.latitude, lng: p.coords.longitude, precision: p.coords.accuracy }),
-      () => r(null), { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 });
+      () => r(null), { enableHighAccuracy: true, timeout: 12000, maximumAge: 5000 });
   });
 }
 
@@ -401,8 +505,9 @@ async function checar(qrYa, estado = accionPrincipal) {
   Actualizador.ocupado = true;
   const gps = ubicacion();
   try {
-    const qr = qrYa || await escanear('Escanea el QR', 'Apunta a la pantalla de la entrada', (t) => leerQr(t)?.texto);
-    const foto = await tomarSelfie('Ahora una selfie', 'Mira a la cámara');
+    const remoto = perfil?.modo && perfil.modo !== 'qr' && !qrYa;
+    const qr = remoto ? null : (qrYa || await escanear('Escanea el QR', 'Apunta a la pantalla de la entrada', (t) => leerQr(t)?.texto));
+    const foto = perfil?.pedir_selfie === false && !remoto ? { grande: null, chica: null } : await tomarSelfie(remoto ? 'Tómate una selfie' : 'Ahora una selfie', 'Mira a la cámara');
     cargando('Registrando…');
     const pos = await Promise.race([gps, pausa(8000).then(() => null)]);
     const r = await api('checar', { token: cel.token, pin, qr, estado, foto: foto.grande, foto_chica: foto.chica, lat: pos?.lat, lng: pos?.lng, precision: pos?.precision });
@@ -428,7 +533,8 @@ function resultado(r) {
   $('#r-sub').textContent = `${r.empleado} · ${r.lugar || ''}`;
   const notas = [];
   if (r.sin_gps) notas.push('No se pudo leer tu ubicación. Tu encargado la revisará. Activa la ubicación para la próxima.');
-  else if (r.fuera_de_zona) notas.push(`Tu ubicación salió a ${r.distancia_m} m de la entrada. Tu encargado la revisará.`);
+  else if (r.fuera_de_zona) notas.push(r.modo === 'casa' ? `Estás a ${r.distancia_m} m de tu casa registrada. Tu encargado la revisará.` : `Tu ubicación salió a ${r.distancia_m} m de la entrada. Tu encargado la revisará.`);
+  else if (r.modo === 'casa' && r.distancia_m === 0 && r.tipo === 'entrada') notas.push('Guardamos esta ubicación como tu casa para home office.');
   if (r.nueva === false) notas.push('Esta checada ya estaba registrada.');
   $('#r-nota').hidden = !notas.length; $('#r-nota').textContent = notas.join(' ');
   $('#b-r-listo').textContent = 'Listo';

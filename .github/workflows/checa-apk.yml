@@ -1,0 +1,57 @@
+name: Checa APK
+
+on:
+  push:
+    paths:
+      - 'checa-android/**'
+      - '.github/workflows/checa-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: checa-android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Dependencias y sincronizar Capacitor
+        run: |
+          npm ci
+          npx cap sync android
+      - name: Llave de firma (secretos si existen)
+        env:
+          KS: ${{ secrets.CHECA_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS" ]; then echo "$KS" | base64 -d > "$RUNNER_TEMP/checa.jks"; echo "CHECA_KEYSTORE_FILE=$RUNNER_TEMP/checa.jks" >> "$GITHUB_ENV"; fi
+      - name: Compilar APK
+        working-directory: checa-android/android
+        env:
+          CHECA_KEYSTORE_PASSWORD: ${{ secrets.CHECA_KEYSTORE_PASSWORD }}
+          CHECA_KEY_ALIAS: ${{ secrets.CHECA_KEY_ALIAS }}
+          CHECA_KEY_PASSWORD: ${{ secrets.CHECA_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/Checa.apk"
+      - name: Publicar en Releases (checa-apk)
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view checa-apk >/dev/null 2>&1 || gh release create checa-apk --target "$GITHUB_SHA" --title "Checa para Android" --notes "APK de la app Checa (checador con QR). Se actualiza sola desde draguz.com."
+          gh release upload checa-apk Checa.apk --clobber
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Checa-apk
+          path: Checa.apk
