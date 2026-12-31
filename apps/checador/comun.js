@@ -1,7 +1,7 @@
 // Checa · código compartido por la app del empleado, la tablet de la entrada y el panel.
 'use strict';
 
-const CHECA_VERSION = '1.0.0';
+const CHECA_VERSION = '1.1.0';
 const CFG = window.CHECA_CONFIG || {};
 const MODO_DEMO = !(CFG.url && CFG.anonKey);
 
@@ -33,7 +33,7 @@ const hora = (d) => new Date(d).toLocaleTimeString('es-MX', { hour: '2-digit', m
 const fechaLarga = (d) => { d = new Date(d); return `${DIAS[d.getDay()][0].toUpperCase() + DIAS[d.getDay()].slice(1)} ${d.getDate()} de ${MESES[d.getMonth()]}`; };
 const claveDia = (d) => { d = new Date(d); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const duracion = (ms) => { const m = Math.max(0, Math.round(ms / 60000)); return `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} m`; };
-const NOMBRE_TIPO = { entrada: 'Entrada', salida: 'Salida', inicio_descanso: 'Inicio de descanso', fin_descanso: 'Fin de descanso', entrada_extra: 'Entrada extra', salida_extra: 'Salida extra' };
+const NOMBRE_TIPO = { entrada: 'Entrada', salida: 'Salida', inicio_descanso: 'Salida a comer', fin_descanso: 'Regreso de comer', entrada_extra: 'Entrada extra', salida_extra: 'Salida extra' };
 const esEntrada = (t) => ['entrada', 'fin_descanso', 'entrada_extra'].includes(t);
 
 function aviso(texto, tipo = '') {
@@ -150,7 +150,7 @@ const Demo = {
         const ahora = new Date();
         const previa = d.checadas.filter((x) => x.empleado_id === e.id && ahora - new Date(x.ocurrido_en) < 16 * 3600e3)
           .sort((a, b) => b.ocurrido_en.localeCompare(a.ocurrido_en))[0];
-        const tipo = previa && esEntrada(previa.tipo) ? 'salida' : 'entrada';
+        const tipo = [0, 1, 2, 3].includes(p.estado) ? ['entrada', 'salida', 'inicio_descanso', 'fin_descanso'][p.estado] : (previa && esEntrada(previa.tipo) ? 'salida' : 'entrada');
         d.checadas.push({ id: uuid(), empleado_id: e.id, numero_checador: e.numero_checador, tipo, ocurrido_en: ahora.toISOString(), origen: 'celular', metodo: 'qr', dispositivo_id: k.id, foto: p.foto_chica || null, crudo: { lat: conGps ? p.lat : null, lng: conGps ? p.lng : null, precision: p.precision ?? null, distancia_m: dist, fuera_de_zona: fuera, sin_gps: !conGps, revisar: !conGps || fuera, celular: c.id } });
         Demo.guardar(d);
         return { tipo, hora: hora(ahora), empleado: e.nombre, nueva: true, distancia_m: dist, fuera_de_zona: fuera, sin_gps: !conGps, lugar: k.nombre };

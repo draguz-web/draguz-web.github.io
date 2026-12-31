@@ -8,6 +8,7 @@ let perfil = null;         // respuesta de "entrar"
 let historial = [];
 let qrPendiente = null;    // QR que llegó por la URL (cámara normal del celular)
 let instalar = null;
+let accionPrincipal = 0, ultimoEstado = 0;  // 0 entrada, 1 salida, 2 sale a comer, 3 regresa de comer
 
 // ---------------------------------------------------------------------
 // Arranque
@@ -157,7 +158,7 @@ async function entrar(v, silencioso) {
     mostrar('p-app');
     pintarInicio();
     cargarHistorial();
-    if (qrPendiente) { const q = qrPendiente; qrPendiente = null; checar(q); }
+    if (qrPendiente) { const q = qrPendiente; qrPendiente = null; checar(q, accionPrincipal); }
   } catch (e) {
     cargando();
     sessionStorage.removeItem('checa-pin'); pin = null;
@@ -202,15 +203,26 @@ function pintarInicio() {
   $('#a-hola').textContent = `Hola, ${nombre}`;
   $('#a-fecha').textContent = fechaLarga(new Date());
   const ult = perfil?.ultima;
-  const adentro = ult && esEntrada(ult.tipo) && Date.now() - new Date(ult.ocurrido_en) < 16 * 3600e3;
-  $('#a-estado').className = 'estado' + (adentro ? ' adentro' : '');
-  $('#a-estado').textContent = adentro ? `Adentro desde las ${hora(ult.ocurrido_en)}` : (ult ? `Fuera · última salida ${hora(ult.ocurrido_en)}` : 'Aún no checas hoy');
-  $('#b-checar').classList.toggle('salida', !!adentro);
-  $('#b-checar-txt').textContent = adentro ? 'Registrar salida' : 'Registrar entrada';
+  const reciente = ult && Date.now() - new Date(ult.ocurrido_en) < 16 * 3600e3;
+  const enComida = reciente && ult.tipo === 'inicio_descanso';
+  const adentro = reciente && esEntrada(ult.tipo);
+  $('#a-estado').className = 'estado' + (adentro ? ' adentro' : enComida ? ' comida' : '');
+  $('#a-estado').textContent = enComida ? `En comida desde las ${hora(ult.ocurrido_en)}`
+    : adentro ? `Adentro desde las ${hora(ult.ocurrido_en)}`
+    : (ult ? `Fuera · última salida ${hora(ult.ocurrido_en)}` : 'Aún no checas hoy');
+  // Botón principal y secundario según dónde estás
+  const acciones = enComida ? [[3, 'Regresar de comer', 'comida'], [1, 'Registrar salida (ya no regreso)']]
+    : adentro ? [[1, 'Registrar salida', 'salida'], [2, '🍽️  Salir a comer']]
+    : [[0, 'Registrar entrada', '']];
+  accionPrincipal = acciones[0][0];
+  $('#b-checar').className = 'boton-checar ' + acciones[0][2];
+  $('#b-checar-txt').textContent = acciones[0][1];
+  $('#b-checar-2').hidden = !acciones[1];
+  if (acciones[1]) { $('#b-checar-2').textContent = acciones[1][1]; $('#b-checar-2').onclick = () => checar(null, acciones[1][0]); }
 
   const hoy = checadasDeHoy();
   $('#a-hoy').innerHTML = `<h2 class="seccion" style="margin:0 0 12px">Hoy</h2>` + (hoy.length
-    ? hoy.map((c) => `<div class="fila"><div class="ic ${esEntrada(c.tipo) ? 'verde' : 'naranja'}">${esEntrada(c.tipo) ? '↘' : '↗'}</div>
+    ? hoy.map((c) => `<div class="fila"><div class="ic ${c.tipo.includes('descanso') ? 'morado' : esEntrada(c.tipo) ? 'verde' : 'naranja'}">${c.tipo.includes('descanso') ? '🍽️' : esEntrada(c.tipo) ? '↘' : '↗'}</div>
         <div class="txt"><b>${esc(NOMBRE_TIPO[c.tipo] || c.tipo)}</b><small>${c.revisar ? 'En revisión por ubicación' : 'Con QR y selfie'}</small></div>
         <div class="der">${hora(c.ocurrido_en)}</div></div>`).join('')
     : `<p class="suave" style="margin:0">Todavía no hay checadas hoy.</p>`);
@@ -252,7 +264,7 @@ function pintarHistorial() {
     const { total, desde } = trabajadoHoy(l);
     const t = total + (desde && k === claveDia(new Date()) ? Date.now() - desde : 0);
     return `<div class="dia"><div class="dia-cab"><b>${fechaLarga(l[0].ocurrido_en)}</b><span class="suave">${t ? duracion(t) : ''}</span></div>
-      <div class="marcas">${l.map((c) => `<span class="marca ${esEntrada(c.tipo) ? '' : 'sal'} ${c.revisar ? 'rev' : ''}">${esc(NOMBRE_TIPO[c.tipo] || c.tipo)} ${hora(c.ocurrido_en)}</span>`).join('')}</div></div>`;
+      <div class="marcas">${l.map((c) => `<span class="marca ${c.tipo.includes('descanso') ? 'com' : esEntrada(c.tipo) ? '' : 'sal'} ${c.revisar ? 'rev' : ''}">${esc(NOMBRE_TIPO[c.tipo] || c.tipo)} ${hora(c.ocurrido_en)}</span>`).join('')}</div></div>`;
   }).join('') : `<div class="tarjeta suave">Aún no tienes checadas.</div>`;
 }
 
@@ -384,7 +396,8 @@ function ubicacion() {
 // ---------------------------------------------------------------------
 // Checar
 // ---------------------------------------------------------------------
-async function checar(qrYa) {
+async function checar(qrYa, estado = accionPrincipal) {
+  ultimoEstado = estado;
   Actualizador.ocupado = true;
   const gps = ubicacion();
   try {
@@ -392,7 +405,7 @@ async function checar(qrYa) {
     const foto = await tomarSelfie('Ahora una selfie', 'Mira a la cámara');
     cargando('Registrando…');
     const pos = await Promise.race([gps, pausa(8000).then(() => null)]);
-    const r = await api('checar', { token: cel.token, pin, qr, foto: foto.grande, foto_chica: foto.chica, lat: pos?.lat, lng: pos?.lng, precision: pos?.precision });
+    const r = await api('checar', { token: cel.token, pin, qr, estado, foto: foto.grande, foto_chica: foto.chica, lat: pos?.lat, lng: pos?.lng, precision: pos?.precision });
     cargando();
     resultado(r);
     cargarHistorial();
@@ -403,13 +416,14 @@ async function checar(qrYa) {
     Actualizador.libre();
   }
 }
-$('#b-checar').onclick = () => checar();
+$('#b-checar').onclick = () => checar(null, accionPrincipal);
 
 function resultado(r) {
   const salida = !esEntrada(r.tipo);
-  const el = $('#resultado'); el.hidden = false; el.className = 'resultado' + (salida ? ' salida' : '');
+  const el = $('#resultado'); el.hidden = false;
+  el.className = 'resultado' + (r.tipo.includes('descanso') ? ' comida' : salida ? ' salida' : '');
   $('#r-icono').innerHTML = '<svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-  $('#r-titulo').textContent = `${NOMBRE_TIPO[r.tipo] || 'Checada'} registrada`;
+  $('#r-titulo').textContent = r.tipo === 'inicio_descanso' ? '¡Buen provecho!' : r.tipo === 'fin_descanso' ? 'Regreso de comer registrado' : `${NOMBRE_TIPO[r.tipo] || 'Checada'} registrada`;
   $('#r-hora').textContent = r.hora;
   $('#r-sub').textContent = `${r.empleado} · ${r.lugar || ''}`;
   const notas = [];
@@ -420,10 +434,12 @@ function resultado(r) {
   $('#b-r-listo').textContent = 'Listo';
   $('#b-r-listo').onclick = () => { el.hidden = true; };
   if (navigator.vibrate) navigator.vibrate([40, 60, 40]);
-  setTimeout(() => { if (!el.hidden && !notas.length) el.hidden = true; }, 6000);
+  clearTimeout(resultado._t);
+  if (!notas.length) resultado._t = setTimeout(() => { el.hidden = true; }, 6000);
 }
 
 function error(e) {
+  clearTimeout(resultado._t);
   const el = $('#resultado'); el.hidden = false; el.className = 'resultado error';
   $('#r-icono').innerHTML = '<svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   $('#r-titulo').textContent = 'No se registró';
@@ -431,7 +447,7 @@ function error(e) {
   $('#r-sub').textContent = e.message;
   $('#r-nota').hidden = true;
   $('#b-r-listo').textContent = e.status === 409 || /QR/.test(e.message) ? 'Escanear otra vez' : 'Cerrar';
-  $('#b-r-listo').onclick = () => { el.hidden = true; if (e.status === 409 || /QR/.test(e.message)) checar(); };
+  $('#b-r-listo').onclick = () => { el.hidden = true; if (e.status === 409 || /QR/.test(e.message)) checar(null, ultimoEstado); };
 }
 
 // ---------------------------------------------------------------------

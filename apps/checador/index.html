@@ -33,6 +33,7 @@
       <div id="caja-demo" hidden>
         <div class="separador">¿sólo quieres verla?</div>
         <button class="btn sec ancho" id="b-demo">Probar demostración</button>
+        <div style="display:flex;gap:8px;margin-top:8px"><a class="btn sec chico" style="flex:1" href="panel.html">Panel del encargado</a><a class="btn sec chico" style="flex:1" href="kiosco.html">Pantalla de entrada</a></div>
       </div>
     </div>
   </section>
@@ -87,6 +88,7 @@
           <div class="icono"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3M21 14v.01M14 21h7v-4"/></svg></div>
           <div><b id="b-checar-txt">Registrar entrada</b><span>Escanea el QR de la pantalla de la entrada</span></div>
         </button>
+        <button class="btn sec ancho" id="b-checar-2" hidden style="padding:16px;border-radius:18px;font-size:17px"></button>
         <div class="tarjeta" id="a-hoy"></div>
         <div class="tarjeta" id="a-turno"></div>
       </div>
@@ -103,6 +105,10 @@
           <div class="fila"><div class="ic">🔄</div><div class="txt"><b>Se actualiza sola</b><small id="m-version"></small></div></div>
           <div class="fila"><div class="ic">📲</div><div class="txt"><b>Instálala en tu pantalla</b><small id="m-instalar">En el menú del navegador elige "Agregar a pantalla de inicio".</small></div><button class="btn chico" id="b-instalar" hidden>Instalar</button></div>
           <div class="fila"><div class="ic">🔁</div><div class="txt"><b>¿Cambiaste de celular?</b><small>Pide a tu encargado una invitación nueva. La de este celular se desactiva sola.</small></div></div>
+        </div>
+        <div class="tarjeta">
+          <div class="fila"><div class="ic">📊</div><div class="txt"><b>Panel del encargado</b><small>Ver quién llegó, retardos, comidas e invitar empleados.</small></div><a class="btn chico" href="panel.html">Abrir</a></div>
+          <div class="fila"><div class="ic">🖥️</div><div class="txt"><b>Pantalla de la entrada</b><small>El QR que cambia, para la tablet o la compu.</small></div><a class="btn sec chico" href="kiosco.html">Abrir</a></div>
         </div>
         <button class="btn peligro ancho" id="b-salir">Quitar mi cuenta de este celular</button>
       </div>

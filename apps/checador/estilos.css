@@ -30,6 +30,7 @@ a { color: var(--azul); }
 .pildora.verde { background: var(--verde-claro); color: var(--verde); }
 .pildora.rojo { background: var(--rojo-claro); color: var(--rojo); }
 .pildora.ambar { background: var(--ambar-claro); color: var(--ambar); }
+.pildora.morado { background: #EDE9FE; color: #6D28D9; }
 .pildora.gris { background: #EEF2F7; color: var(--suave); }
 .demo-banda { background: var(--ambar-claro); color: var(--ambar); font-size: 13px; text-align: center; padding: 7px 12px; font-weight: 600; }
 
@@ -73,6 +74,11 @@ a { color: var(--azul); }
 .boton-checar { width: 100%; background: #fff; border-radius: 24px; box-shadow: 0 10px 30px rgba(30,58,138,.18); padding: 22px; display: flex; align-items: center; gap: 18px; text-align: left; color: var(--texto); }
 .boton-checar .icono { width: 64px; height: 64px; border-radius: 18px; background: var(--azul); display: grid; place-items: center; flex: none; }
 .boton-checar.salida .icono { background: #EA580C; }
+.boton-checar.comida .icono { background: #7C3AED; }
+.resultado.comida { background: linear-gradient(160deg, #8B5CF6, #5B21B6); }
+.estado.comida::before { background: #C4B5FD; box-shadow: 0 0 0 4px rgba(196,181,253,.25); }
+.fila .ic.morado { background: #EDE9FE; }
+.marca.com::before { background: #7C3AED; }
 .boton-checar b { display: block; font-size: 20px; }
 .boton-checar span { color: var(--suave); font-size: 14px; }
 .fila { display: flex; align-items: center; gap: 12px; }
