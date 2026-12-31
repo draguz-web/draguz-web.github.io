@@ -199,7 +199,7 @@ async function vistaHoy() {
   let presentes = 0, retardos = 0, sinLlegar = 0, comiendo = 0;
   const filas = emps.map((e) => {
     const l = porEmp[e.id] || [];
-    const entradas = l.filter((c) => esEntrada(c.tipo)), salidas = l.filter((c) => !esEntrada(c.tipo));
+    const entradas = l.filter((c) => esEntrada(c.tipo)), salidas = l.filter((c) => c.tipo === 'salida' || c.tipo === 'salida_extra');
     const primera = entradas[0], ultima = l[l.length - 1];
     const adentro = ultima && esEntrada(ultima.tipo);
     if (adentro) presentes++;

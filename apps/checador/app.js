@@ -8,6 +8,7 @@ let perfil = null;         // respuesta de "entrar"
 let historial = [];
 let qrPendiente = null;    // QR que llegó por la URL (cámara normal del celular)
 let instalar = null;
+const ICONO_COMIDA = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 21V3c-2 1-3.5 3.5-3.5 7 0 1.5 1 2.5 3.5 2.5"/></svg>';
 let accionPrincipal = 0, ultimoEstado = 0;  // 0 entrada, 1 salida, 2 sale a comer, 3 regresa de comer
 
 // ---------------------------------------------------------------------
@@ -25,6 +26,8 @@ function iniciar() {
   $('#caja-demo').hidden = !MODO_DEMO;
   $('#m-version').textContent = `Versión ${CHECA_VERSION}. Cuando hay una nueva se instala sola.`;
   if (window.Capacitor?.isNativePlatform?.()) $('#m-instalar').closest('.fila').hidden = true;
+  else if (/iPhone|iPad|iPod/.test(navigator.userAgent)) $('#m-instalar').textContent = 'En Safari toca Compartir (el cuadro con flecha) y luego "Agregar a inicio".';
+  else if (/Android/.test(navigator.userAgent)) { $('#m-instalar').textContent = 'Descarga la app para Android o agrégala a tu pantalla de inicio.'; $('#b-apk').hidden = false; }
 
   const u = new URL(location.href);
   const inv = u.searchParams.get('inv');
@@ -218,17 +221,17 @@ function pintarInicio() {
     : (ult ? `Fuera · última salida ${hora(ult.ocurrido_en)}` : 'Aún no checas hoy');
   // Botón principal y secundario según dónde estás
   const acciones = enComida ? [[3, 'Regresar de comer', 'comida'], [1, 'Registrar salida (ya no regreso)']]
-    : adentro ? [[1, 'Registrar salida', 'salida'], [2, '🍽️  Salir a comer']]
+    : adentro ? [[1, 'Registrar salida', 'salida'], [2, 'Salir a comer']]
     : [[0, 'Registrar entrada', '']];
   accionPrincipal = acciones[0][0];
   $('#b-checar').className = 'boton-checar ' + acciones[0][2];
   $('#b-checar-txt').textContent = acciones[0][1];
   $('#b-checar-2').hidden = !acciones[1];
-  if (acciones[1]) { $('#b-checar-2').textContent = acciones[1][1]; $('#b-checar-2').onclick = () => checar(null, acciones[1][0]); }
+  if (acciones[1]) { $('#b-checar-2').innerHTML = (acciones[1][0] === 2 ? ICONO_COMIDA : '') + esc(acciones[1][1]); $('#b-checar-2').onclick = () => checar(null, acciones[1][0]); }
 
   const hoy = checadasDeHoy();
   $('#a-hoy').innerHTML = `<h2 class="seccion" style="margin:0 0 12px">Hoy</h2>` + (hoy.length
-    ? hoy.map((c) => `<div class="fila"><div class="ic ${c.tipo.includes('descanso') ? 'morado' : esEntrada(c.tipo) ? 'verde' : 'naranja'}">${c.tipo.includes('descanso') ? '🍽️' : esEntrada(c.tipo) ? '↘' : '↗'}</div>
+    ? hoy.map((c) => `<div class="fila"><div class="ic ${c.tipo.includes('descanso') ? 'morado' : esEntrada(c.tipo) ? 'verde' : 'naranja'}">${c.tipo.includes('descanso') ? ICONO_COMIDA : esEntrada(c.tipo) ? '↘' : '↗'}</div>
         <div class="txt"><b>${esc(NOMBRE_TIPO[c.tipo] || c.tipo)}</b><small>${c.revisar ? 'En revisión por ubicación' : perfil?.pedir_selfie === false ? 'Con QR' : 'Con QR y selfie'}</small></div>
         <div class="der">${hora(c.ocurrido_en)}</div></div>`).join('')
     : `<p class="suave" style="margin:0">Todavía no hay checadas hoy.</p>`);
