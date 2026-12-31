@@ -24,6 +24,7 @@ function iniciar() {
   $('#banda-demo').hidden = !MODO_DEMO;
   $('#caja-demo').hidden = !MODO_DEMO;
   $('#m-version').textContent = `Versión ${CHECA_VERSION}. Cuando hay una nueva se instala sola.`;
+  if (window.Capacitor?.isNativePlatform?.()) $('#m-instalar').closest('.fila').hidden = true;
 
   const u = new URL(location.href);
   const inv = u.searchParams.get('inv');
@@ -85,7 +86,7 @@ function codigoDe(texto) {
 async function abrirInvitacion(codigo, nombreDemo) {
   cargando('Revisando invitación…');
   try {
-    const info = codigo === 'DEMO' ? { empleado: nombreDemo, empresa: Demo.leer().empresa } : await api('invitacion', { codigo });
+    const info = codigo === 'DEMO' ? { empleado: nombreDemo, empresa: Demo.leer().empresa, pedir_selfie: Demo.leer().pedir_selfie !== false } : await api('invitacion', { codigo });
     cargando();
     registro(codigo, info, nombreDemo);
   } catch (e) {
@@ -100,11 +101,16 @@ function registro(codigo, info, nombreDemo) {
   $('#reg-paso-1').hidden = false; $('#reg-paso-2').hidden = true;
   $('#reg-hola').textContent = `Hola, ${String(info.empleado || '').split(' ')[0]}`;
   $('#reg-empresa').textContent = `Vas a registrar tu celular para checar en ${info.empresa}.`;
+  const conSelfie = info.pedir_selfie !== false;
+  $('#b-reg-selfie').textContent = conSelfie ? 'Tomar selfie' : 'Continuar';
+  $('#reg-selfie-fila').hidden = !conSelfie;
   $('#b-reg-selfie').onclick = async () => {
-    let foto;
-    try { foto = await tomarSelfie('Selfie de registro', 'Mira a la cámara, con buena luz'); }
-    catch (e) { if (e.message !== 'cancelado') aviso(e.message, 'error'); return; }
-    $('#reg-foto').src = foto.chica;
+    let foto = { grande: null, chica: null };
+    if (conSelfie) {
+      try { foto = await tomarSelfie('Selfie de registro', 'Mira a la cámara, con buena luz'); }
+      catch (e) { if (e.message !== 'cancelado') aviso(e.message, 'error'); return; }
+    }
+    $('#reg-foto').src = foto.chica || 'iconos/icono.svg';
     $('#reg-paso-1').hidden = true; $('#reg-paso-2').hidden = false;
     let primero = null;
     const t = teclado($('#reg-teclado'), $('#reg-puntos'), async (v) => {
@@ -223,7 +229,7 @@ function pintarInicio() {
   const hoy = checadasDeHoy();
   $('#a-hoy').innerHTML = `<h2 class="seccion" style="margin:0 0 12px">Hoy</h2>` + (hoy.length
     ? hoy.map((c) => `<div class="fila"><div class="ic ${c.tipo.includes('descanso') ? 'morado' : esEntrada(c.tipo) ? 'verde' : 'naranja'}">${c.tipo.includes('descanso') ? '🍽️' : esEntrada(c.tipo) ? '↘' : '↗'}</div>
-        <div class="txt"><b>${esc(NOMBRE_TIPO[c.tipo] || c.tipo)}</b><small>${c.revisar ? 'En revisión por ubicación' : 'Con QR y selfie'}</small></div>
+        <div class="txt"><b>${esc(NOMBRE_TIPO[c.tipo] || c.tipo)}</b><small>${c.revisar ? 'En revisión por ubicación' : perfil?.pedir_selfie === false ? 'Con QR' : 'Con QR y selfie'}</small></div>
         <div class="der">${hora(c.ocurrido_en)}</div></div>`).join('')
     : `<p class="suave" style="margin:0">Todavía no hay checadas hoy.</p>`);
 
@@ -402,7 +408,7 @@ async function checar(qrYa, estado = accionPrincipal) {
   const gps = ubicacion();
   try {
     const qr = qrYa || await escanear('Escanea el QR', 'Apunta a la pantalla de la entrada', (t) => leerQr(t)?.texto);
-    const foto = await tomarSelfie('Ahora una selfie', 'Mira a la cámara');
+    const foto = perfil?.pedir_selfie === false ? { grande: null, chica: null } : await tomarSelfie('Ahora una selfie', 'Mira a la cámara');
     cargando('Registrando…');
     const pos = await Promise.race([gps, pausa(8000).then(() => null)]);
     const r = await api('checar', { token: cel.token, pin, qr, estado, foto: foto.grande, foto_chica: foto.chica, lat: pos?.lat, lng: pos?.lng, precision: pos?.precision });

@@ -1,0 +1,11 @@
+{
+  "appId": "com.draguz.checa",
+  "appName": "Checa",
+  "webDir": "www",
+  "server": {
+    "url": "https://draguz.com/apps/checador/",
+    "allowNavigation": ["draguz.com", "*.draguz.com"],
+    "errorPath": "index.html"
+  },
+  "android": { "allowMixedContent": false, "backgroundColor": "#1D4ED8" }
+}

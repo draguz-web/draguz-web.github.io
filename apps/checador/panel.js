@@ -43,6 +43,14 @@ const Nube = {
       .eq('empresa_id', empresaId).gte('ocurrido_en', desde.toISOString()).order('ocurrido_en').limit(2000);
     if (error) throw error; return data;
   },
+  async ajustes() {
+    const { data } = await sb.from('empresas').select('nombre_comercial, razon_social, pedir_selfie').eq('id', empresaId).single();
+    return { nombre: data?.nombre_comercial || data?.razon_social || '', pedir_selfie: data?.pedir_selfie !== false };
+  },
+  async guardarAjustes(a) {
+    const { error } = await sb.from('empresas').update({ nombre_comercial: a.nombre, pedir_selfie: a.pedir_selfie }).eq('id', empresaId);
+    if (error) throw error;
+  },
   async fotos(rutas) {
     rutas = [...new Set(rutas.filter(Boolean))];
     if (!rutas.length) return {};
@@ -79,6 +87,8 @@ const DemoDatos = {
   },
   async secretoKiosco() { return DEMO_KIOSCO.secreto; },
   async bajaKiosco() { throw new Error('En la demostración no se puede quitar la tableta'); },
+  async ajustes() { const d = this._d(); return { nombre: d.empresa, pedir_selfie: d.pedir_selfie !== false }; },
+  async guardarAjustes(a) { const d = this._d(); d.empresa = a.nombre; d.pedir_selfie = a.pedir_selfie; Demo.guardar(d); },
   async checadas(desde) { return this._d().checadas.filter((c) => new Date(c.ocurrido_en) >= desde).map((c) => ({ ...c, foto_path: c.foto ? 'demo:' + c.id : null })); },
   async fotos(rutas) {
     const d = this._d(); const m = {};
@@ -152,7 +162,7 @@ $$('[data-v]').forEach((b) => b.onclick = () => ir(b.dataset.v));
 function ir(v) {
   vistaActual = v;
   $$('[data-v]').forEach((b) => b.classList.toggle('activo', b.dataset.v === v));
-  ({ hoy: vistaHoy, empleados: vistaEmpleados, tabletas: vistaTabletas })[v]().catch((e) => aviso(e.message || String(e), 'error'));
+  ({ hoy: vistaHoy, empleados: vistaEmpleados, tabletas: vistaTabletas, ajustes: vistaAjustes })[v]().catch((e) => aviso(e.message || String(e), 'error'));
 }
 
 // ---------------------------------------------------------------------
@@ -378,6 +388,29 @@ function mostrarEnlaceTableta(k, secreto) {
     <div class="acciones"><a class="btn" href="${esc(enlace)}" target="_blank" rel="noopener">Abrir aquí</a><button class="btn sec" id="k-copiar">Copiar enlace</button></div>
     <div class="acciones"><button class="btn sec" data-cerrar>Listo</button></div>`);
   $('#k-copiar', m).onclick = () => copiar(enlace);
+}
+
+// ---------------------------------------------------------------------
+// AJUSTES
+// ---------------------------------------------------------------------
+async function vistaAjustes() {
+  const a = await Datos.ajustes();
+  const v = $('#vista');
+  v.innerHTML = `<div class="cab"><div><h1>Ajustes</h1><div class="suave">Cómo checan tus empleados</div></div></div>
+    <div class="tarjeta" style="max-width:640px">
+      <label class="etiqueta" style="margin-top:0">Nombre de la empresa (sale en la app y en la tableta)</label>
+      <input class="campo" id="a-nombre" value="${esc(a.nombre)}">
+      <div class="interruptor" style="margin-top:22px">
+        <div><b>Pedir selfie al checar</b><div class="suave" style="font-size:14px;margin-top:4px">Evita que un compañero cheque por otro. Si lo apagas, basta con escanear el QR y la ubicación.</div></div>
+        <input type="checkbox" id="a-selfie" ${a.pedir_selfie ? 'checked' : ''}>
+      </div>
+      <div class="acciones"><button class="btn" id="a-ok" style="flex:0 0 auto">Guardar</button></div>
+    </div>`;
+  $('#a-ok').onclick = async () => {
+    const n = { nombre: $('#a-nombre').value.trim() || a.nombre, pedir_selfie: $('#a-selfie').checked };
+    try { await Datos.guardarAjustes(n); empresaNombre = n.nombre; $('#pie-empresa').textContent = n.nombre; aviso('Guardado. Los celulares lo toman la próxima vez que abran la app.'); }
+    catch (x) { aviso(x.message, 'error'); }
+  };
 }
 
 arrancar();

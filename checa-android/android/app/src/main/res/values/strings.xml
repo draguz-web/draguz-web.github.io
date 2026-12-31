@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Checa</string>
+    <string name="title_activity_main">Checa</string>
+    <string name="package_name">com.draguz.checa</string>
+    <string name="custom_url_scheme">com.draguz.checa</string>
+</resources>

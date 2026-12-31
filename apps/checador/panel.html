@@ -40,6 +40,11 @@
     .codigo { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 22px; font-weight: 700; letter-spacing: .12em; text-align: center; background: var(--fondo); padding: 10px; border-radius: 12px; }
     .acciones { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
     .acciones .btn { flex: 1; }
+    .interruptor { display: flex; align-items: center; gap: 14px; justify-content: space-between; }
+    .interruptor input { appearance: none; width: 52px; height: 30px; border-radius: 30px; background: #CBD5E1; position: relative; cursor: pointer; transition: .2s; flex: none; }
+    .interruptor input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: .2s; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+    .interruptor input:checked { background: var(--verde); }
+    .interruptor input:checked::after { left: 25px; }
     .rejilla { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
     .vacio { padding: 30px; text-align: center; color: var(--suave); }
     .foto-zoom { max-width: 100%; border-radius: 16px; display: block; margin: 0 auto; }
@@ -80,10 +85,11 @@
       <button data-v="hoy" class="activo">📊 Hoy</button>
       <button data-v="empleados">👥 Empleados</button>
       <button data-v="tabletas">🖥️ Tabletas de entrada</button>
+      <button data-v="ajustes">⚙️ Ajustes</button>
       <div class="pie"><div id="pie-empresa" style="color:#fff;font-weight:700"></div><div id="pie-correo"></div><button id="b-salir">Cerrar sesión</button></div>
     </aside>
     <div>
-      <nav class="movil-tabs"><button data-v="hoy" class="activo">Hoy</button><button data-v="empleados">Empleados</button><button data-v="tabletas">Tabletas</button></nav>
+      <nav class="movil-tabs"><button data-v="hoy" class="activo">Hoy</button><button data-v="empleados">Empleados</button><button data-v="tabletas">Tabletas</button><button data-v="ajustes">Ajustes</button></nav>
       <main id="vista"></main>
     </div>
   </div>
